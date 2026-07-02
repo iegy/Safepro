@@ -271,7 +271,7 @@
         .alerts-summary-bar { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
         .alerts-summary-chip {
             padding: 8px 16px; border-radius: 50px; font-weight: 700; font-size: 0.85rem;
-            display: flex; align-items: center; gap: 8px; cursor: pointer; transition: all 0.2s;
+            display: flex; align-items: center; gap: 8px; cursor: pointer; transition: all 0.2;
         }
         .alerts-summary-chip:hover { transform: scale(1.05); }
         @keyframes blink-warning { 0%,100%{opacity:1;} 50%{opacity:0.5;} }
@@ -285,6 +285,103 @@
         }
         .group-summary-card:hover { box-shadow: var(--shadow-md); border-color: var(--accent); }
         .expense-type-badge { font-size: 0.75rem; padding: 4px 10px; border-radius: 20px; }
+
+        /* ---------------------------------------------------
+           نظام حماية الخصوصية المبتكر - طرازات الـ CSS الخاص به
+        --------------------------------------------------- */
+        .privacy-applied.privacy-blurred {
+            filter: blur(10px) !important;
+            user-select: none !important;
+            pointer-events: none !important;
+            transition: filter 0.3s cubic-bezier(0.1, 0.8, 0.3, 1) !important;
+        }
+
+        .privacy-applied.privacy-starred {
+            position: relative !important;
+            color: transparent !important;
+            text-shadow: none !important;
+            user-select: none !important;
+            pointer-events: none !important;
+        }
+
+        .privacy-applied.privacy-starred::after {
+            content: "••••" !important;
+            position: absolute !important;
+            left: 50% !important;
+            top: 50% !important;
+            transform: translate(-50%, -50%) !important;
+            color: var(--accent) !important;
+            font-family: Arial, sans-serif !important;
+            font-size: 1.15rem !important;
+            font-weight: 800 !important;
+            letter-spacing: 4px !important;
+            display: inline-block !important;
+            visibility: visible !important;
+            text-align: center !important;
+            width: 100% !important;
+        }
+
+        .privacy-applied.privacy-blur-only {
+            filter: blur(14px) !important;
+            user-select: none !important;
+            pointer-events: none !important;
+            transition: filter 0.3s cubic-bezier(0.1, 0.8, 0.3, 1) !important;
+        }
+
+        /* زر الخصوصية العائم الفاخر */
+        .privacy-float-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #7b2cbf, #9d4edd);
+            color: white;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 20px rgba(123, 44, 191, 0.45);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .privacy-float-btn:hover {
+            transform: scale(1.1) rotate(15deg);
+            background: linear-gradient(135deg, #9d4edd, #c77dff);
+            box-shadow: 0 6px 25px rgba(157, 78, 221, 0.65);
+        }
+
+        .privacy-float-btn:active {
+            transform: scale(0.92);
+        }
+
+        /* حقول إدخال رمز المرور */
+        .pin-input-field, .pin-confirm-field {
+            background-color: var(--bg-secondary) !important;
+            border: 2px solid var(--border-color) !important;
+            color: var(--text-primary) !important;
+            font-weight: 800;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        }
+
+        .pin-input-field:focus, .pin-confirm-field:focus {
+            border-color: var(--accent) !important;
+            box-shadow: 0 0 0 0.25rem rgba(108, 92, 231, 0.15) !important;
+            background-color: var(--card-bg) !important;
+        }
+
+        .privacy-badge-indicator {
+            font-size: 0.72rem;
+            padding: 0.25rem 0.65rem;
+            border-radius: 50rem;
+            background-color: var(--accent-soft);
+            color: var(--accent);
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            margin-right: 0.75rem;
+            border: 1px solid rgba(108, 92, 231, 0.15);
+        }
     </style>
 </head>
 <body>
@@ -526,13 +623,20 @@
         </div>
     </div>
 
-    <!-- أزرار التمرير -->
+    <!-- زر الخصوصية العائم المبتكر الجديد على الجانب الأيسر -->
+    <div class="position-fixed bottom-0 start-0 m-4 z-3" style="direction: ltr;">
+        <button id="privacyToggleButton" class="privacy-float-btn shadow-lg" title="حماية وإخفاء الأرصدة بلمسة واحدة">
+            <i id="privacyToggleIcon" class="bi bi-shield-lock fs-5"></i>
+        </button>
+    </div>
+
+    <!-- أزرار التمرير الأصلية -->
     <div class="scroll-btns">
         <button class="scroll-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})"><i class="bi bi-chevron-up"></i></button>
         <button class="scroll-btn" onclick="window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})"><i class="bi bi-chevron-down"></i></button>
     </div>
 
-    <!-- النوافذ المنبثقة -->
+    <!-- النوافذ المنبثقة الأصلية كاملة -->
     <div class="modal fade" id="cloudModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h5 class="modal-title"><i class="bi bi-cloud-check-fill"></i> إدارة السحابة</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body"><p class="text-secondary small">يمكنك مزامنة بياناتك عبر الأجهزة باستخدام كود حسابك.</p><div class="card bg-light-subtle p-3 mb-3 border-0 rounded-3"><label class="fw-bold text-primary mb-1 small">معرّف حسابك:</label><div class="d-flex align-items-center gap-2"><input type="text" id="myCloudIdField" class="form-control bg-body border-0 font-monospace text-center py-2" readonly><button class="btn btn-outline-primary px-3" onclick="copyMyCloudId()"><i class="bi bi-copy"></i> نسخ</button></div></div><div class="card p-3 border-warning rounded-3"><label class="fw-bold text-warning mb-1 small">ربط بحساب آخر:</label><div class="d-flex gap-2"><input type="text" id="targetCloudIdInput" class="form-control" placeholder="أدخل رمز الحساب"><button class="btn btn-warning px-3 fw-bold write-action" onclick="connectToCustomCloudId()"><i class="bi bi-link-45deg"></i> ربط</button></div></div></div><div class="modal-footer"><button class="btn btn-secondary w-100" data-bs-dismiss="modal">إغلاق</button></div></div></div></div>
 
     <div class="modal fade" id="prayerModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content text-center p-4"><div class="modal-header border-0 pb-0"><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><i class="bi bi-star-fill" style="font-size:3rem;color:#d4af37;"></i><p class="prayer-text mt-3">اللهم صلِّ وسلم وبارك على نبينا محمد ﷺ</p><p class="text-muted">ذكر الله يطمئن القلوب ويبارك في الأرزاق</p></div><div class="modal-footer border-0 justify-content-center"><button class="btn btn-warning px-4 fw-bold" data-bs-dismiss="modal">اللهم آمين</button></div></div></div></div>
@@ -546,6 +650,79 @@
     <div class="modal fade" id="customConfirmModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-sm"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="customConfirmTitle">تأكيد</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body" id="customConfirmBody"></div><div class="modal-footer"><button class="btn btn-secondary" id="customConfirmNo">لا</button><button class="btn btn-primary text-white" id="customConfirmYes">نعم</button></div></div></div></div>
 
     <div class="modal fade" id="customPromptModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-sm"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="customPromptTitle">إدخال</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body"><p id="customPromptMessage"></p><input type="text" id="customPromptInput" class="form-control"></div><div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button><button class="btn btn-primary text-white" id="customPromptOk">موافق</button></div></div></div></div>
+
+    <!-- نافذة نظام الخصوصية الأمنية الإضافية (إعداد / إلغاء القفل) -->
+    <div class="modal fade" id="privacyAuthModal" tabindex="-1" aria-labelledby="privacyAuthModalLabel" aria-hidden="true" style="direction: rtl;">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="background-color: var(--card-bg); color: var(--text-primary); border-radius: var(--radius-xl);">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold" id="privacyAuthModalLabel">
+                        <i class="bi bi-shield-lock-fill text-primary me-2" style="color: var(--accent) !important;"></i>
+                        <span id="privacyModalTitle">نظام حماية الخصوصية</span>
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+                </div>
+                <div class="modal-body text-center py-4 px-4">
+                    <div class="mb-3">
+                        <i id="privacyModalIcon" class="bi bi-lock-fill text-warning" style="font-size: 3rem; filter: drop-shadow(0 4px 10px rgba(253, 203, 110, 0.3));"></i>
+                    </div>
+                    <p id="privacyModalDesc" class="text-secondary mb-4 fs-7 px-2">يرجى إدخال رمز المرور لعرض الأرصدة والبيانات الحساسة.</p>
+
+                    <!-- إدخال رمز PIN الرئيسي -->
+                    <div class="d-flex justify-content-center gap-2 mb-4" dir="ltr" id="pinInputContainer">
+                        <input type="password" maxlength="1" class="form-control text-center fs-3 fw-bold pin-input-field" style="width: 50px; height: 50px; border-radius: 12px;" autofocus autocomplete="off">
+                        <input type="password" maxlength="1" class="form-control text-center fs-3 fw-bold pin-input-field" style="width: 50px; height: 50px; border-radius: 12px;" autocomplete="off">
+                        <input type="password" maxlength="1" class="form-control text-center fs-3 fw-bold pin-input-field" style="width: 50px; height: 50px; border-radius: 12px;" autocomplete="off">
+                        <input type="password" maxlength="1" class="form-control text-center fs-3 fw-bold pin-input-field" style="width: 50px; height: 50px; border-radius: 12px;" autocomplete="off">
+                    </div>
+
+                    <!-- تأكيد رمز المرور (لشاشة الإعداد فقط) -->
+                    <div class="mb-4 d-none" id="confirmPinContainer">
+                        <label class="form-label text-secondary fs-7 mb-2 fw-medium">تأكيد رمز المرور (PIN) الجديد</label>
+                        <div class="d-flex justify-content-center gap-2" dir="ltr">
+                            <input type="password" maxlength="1" class="form-control text-center fs-3 fw-bold pin-confirm-field" style="width: 50px; height: 50px; border-radius: 12px;" autocomplete="off">
+                            <input type="password" maxlength="1" class="form-control text-center fs-3 fw-bold pin-confirm-field" style="width: 50px; height: 50px; border-radius: 12px;" autocomplete="off">
+                            <input type="password" maxlength="1" class="form-control text-center fs-3 fw-bold pin-confirm-field" style="width: 50px; height: 50px; border-radius: 12px;" autocomplete="off">
+                            <input type="password" maxlength="1" class="form-control text-center fs-3 fw-bold pin-confirm-field" style="width: 50px; height: 50px; border-radius: 12px;" autocomplete="off">
+                        </div>
+                    </div>
+
+                    <!-- رسائل خطأ رمز المرور -->
+                    <div id="privacyErrorMessage" class="text-danger small mb-3 d-none">
+                        <i class="bi bi-exclamation-triangle-fill me-1"></i> رمز المرور غير صحيح! يرجى المحاولة مجددًا.
+                    </div>
+
+                    <!-- لوحة التحكم في إعدادات الخصوصية المتقدمة -->
+                    <div id="privacySettingsPanel" class="border-top pt-3 text-start d-none" style="border-color: var(--border-light) !important;">
+                        <h6 class="fw-bold mb-3 text-primary"><i class="bi bi-sliders me-1"></i>خيارات الخصوصية الحالية:</h6>
+                        <div class="mb-3">
+                            <label class="form-label text-secondary small">طريقة إخفاء البيانات والأرصدة:</label>
+                            <select class="form-select form-select-sm" id="privacyHideStyleSelect">
+                                <option value="stars">نجوم ورموز مشفرة (••••)</option>
+                                <option value="blur">تمويه وضبابية حديثة (Blur)</option>
+                            </select>
+                        </div>
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" role="switch" id="privacyAutoLockToggle">
+                            <label class="form-check-label text-secondary small" for="privacyAutoLockToggle">تفعيل القفل التلقائي بعد دقيقة واحدة من الخمول</label>
+                        </div>
+                        <button type="button" class="btn btn-outline-danger btn-sm w-100" id="resetPrivacyPinBtn" style="border-radius: 10px;">
+                            <i class="bi bi-trash3-fill me-1"></i> إعادة تعيين نظام الخصوصية بالكامل
+                        </button>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0 justify-content-between">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">إلغاء</button>
+                    <div>
+                        <button type="button" class="btn btn-outline-secondary me-2 d-none" id="privacyConfigBtn" title="خيارات الخصوصية" style="border-radius: 12px;">
+                            <i class="bi bi-gear-fill"></i>
+                        </button>
+                        <button type="button" class="btn btn-primary" id="privacySubmitBtn">تأكيد الرمز</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- ==================== FIREBASE & CORE ENGINE ==================== -->
     <script type="module">
@@ -618,7 +795,7 @@
             });
         };
 
-        // مصادقة المستخدم والربط بالسحابة طبقاً لـ RULE 3
+        // مصادقة المستخدم والربط بالسحابة
         async function runCloudAuth() {
             try {
                 if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
@@ -675,7 +852,6 @@
             if (firestoreUnsubscribe) firestoreUnsubscribe();
             const docRef = doc(db, 'artifacts', appId, 'users', workspaceId, 'financials', 'state');
             firestoreUnsubscribe = onSnapshot(docRef, (docSnap) => {
-                // منع التشنج وموجات التحديث الدائرية أثناء الكتابة المحلية
                 if (docSnap.metadata.hasPendingWrites) {
                     return;
                 }
@@ -761,7 +937,7 @@
         async function saveAppDataToCloud(optionalWorkspaceId = null) {
             if (window.userRole === 'Viewer') return;
             const workspaceId = optionalWorkspaceId || localStorage.getItem('egyup_custom_user_id') || (currentUser ? currentUser.uid : null);
-            localStorage.setItem('egyup_raw_data_v2', JSON.stringify(window.appData)); // نسخة احتياطية محلية فورية دائماً
+            localStorage.setItem('egyup_raw_data_v2', JSON.stringify(window.appData));
             
             if (!workspaceId) return;
             const syncIndicator = document.getElementById('syncIndicator');
@@ -814,7 +990,6 @@
             }
         }
 
-        // تسجيل الدوال البرمجية في كائن الـ window لسهولة استدعائها من الـ HTML
         window.saveAppDataToCloud = saveAppDataToCloud;
         window.saveWorkspaceConfigToCloud = saveWorkspaceConfigToCloud;
         window.runCloudAuth = runCloudAuth;
@@ -1052,6 +1227,7 @@
                 summaryCard.innerHTML = `💡 إجمالي ما تم سداده: <b>${grandTotalPaid.toLocaleString()} ${getCurrency()}</b> | المتبقي للالتزامات كاملة: <b class="text-danger">${grandTotalRem.toLocaleString()} ${getCurrency()}</b> | عدد الجهات النشطة: <b>${entityNames.length}</b>`;
             }
             window.applyPermissionsUI();
+            if (typeof PrivacySystem !== 'undefined') PrivacySystem.applyState();
         }
 
         window.toggleEntityGroup = function(entity) {
@@ -1146,7 +1322,7 @@
                     const due = new Date(addMonthsToDateStr(item.startDate, i));
                     due.setHours(0, 0, 0, 0);
                     const diff = Math.ceil((due.getTime() - today) / 86400000);
-                    const obj = { type: 'قسط', entity: item.entity, description: `${item.entity} (${i+1}/${total})`, amount: monthly, dueDate: due, daysLeft: diff };
+                    const obj = { type: 'قسط', entity: item.entity, description: `${item.entity} (القسط رقم ${i+1}/${total})`, amount: monthly, dueDate: due, daysLeft: diff };
                     if (diff < 0) allItems.overdue.push(obj);
                     else if (diff === 0) allItems.dueToday.push(obj);
                     else if (diff <= alertDaysLimit) allItems.dueSoon.push(obj);
@@ -1265,6 +1441,7 @@
                     badge.classList.remove('blink-alert');
                 }
             }
+            if (typeof PrivacySystem !== 'undefined') PrivacySystem.applyState();
         }
 
         window.scrollToAlerts = function(category) {
@@ -1309,6 +1486,7 @@
 
             modalBody.innerHTML = html;
             if (typeof bootstrap !== 'undefined' && bootstrap.Modal) { new bootstrap.Modal(document.getElementById('alertsModal')).show(); }
+            if (typeof PrivacySystem !== 'undefined') PrivacySystem.applyState();
         }
 
         window.requestNotificationPermission = function() {
@@ -1496,6 +1674,7 @@
             }
 
             window.applyPermissionsUI();
+            if (typeof PrivacySystem !== 'undefined') PrivacySystem.applyState();
         }
 
         // ======== دوال النماذج الذكية ========
@@ -1809,13 +1988,14 @@
                 container.appendChild(card);
             });
             window.applyPermissionsUI();
+            if (typeof PrivacySystem !== 'undefined') PrivacySystem.applyState();
         }
 
         window.showGoalFormModal = function(index = null) {
             if (window.userRole === 'Viewer') { showCustomAlert('صلاحية مشاهدة فقط.', 'خطأ بالصلاحيات'); return; }
             const isEdit = index !== null;
             const goal = isEdit ? window.appData.goals[index] : {};
-            document.getElementById('formModalTitle').textContent = isEdit ? 'تعديل الهدف النشط' : 'إضافة هدف جديد لمساحتك';
+            document.getElementById('formModalTitle').textContent = isEdit ? 'تعديل الهدف الهدف النشط' : 'إضافة هدف جديد لمساحتك';
             const body = document.getElementById('formModalBody');
             body.innerHTML = `
                 <input type="text" id="goal_title" class="form-control mb-2" placeholder="عنوان الهدف الرئيسي" value="${goal.title||''}">
@@ -2082,7 +2262,6 @@
             if (activeView === 'monthly') {
                 window.appData.income.forEach(item => totalIn += parseFloat(item.amount) || 0);
                 
-                // حساب ومزامنة ذكية للأقساط الملتزمة
                 window.appData.installments.forEach(item => {
                     let total = parseInt(item.totalCount) || 0, monthly = parseFloat(item.monthlyAmount) || 0, paid = parseInt(item.paidCount) || 0;
                     for (let i = 0; i < total; i++) {
@@ -2211,6 +2390,7 @@
             window.appData.savings.forEach(item => grandTotalAssets += getAssetFinancialValue(item));
             runDynamicFinancialDiagnostic(totalIn, totalOutAll, grandTotalAssets);
             window.renderSmartAlertsPanel();
+            if (typeof PrivacySystem !== 'undefined') PrivacySystem.applyState();
         }
 
         function getDueStatus(dueDate) {
@@ -2262,6 +2442,7 @@
                     <div class="diagnostic-card" style="border-right:4px solid ${netWorthColor};"><div class="diag-icon" style="color:${netWorthColor};"><i class="bi ${netWorthIcon}"></i></div><div class="diag-value" style="color:${netWorthColor};">${netWorth.toLocaleString()} ${getCurrency()}</div><div class="diag-label">صافي الثروة الحقيقية</div><div class="diag-sub">القيمة المالية للأصول − المديونيات</div><div class="diagnostic-alert-row" style="background:${netWorthBg};color:${netWorthColor};"><i class="bi ${netWorthIcon}"></i> ${netWorth>=0 ? 'وضع مالي إيجابي ونمو مستقر' : 'تنبيه: مديونياتك تفوق أصولك الحالية'}</div></div>
                     <div class="diagnostic-card" style="border-right:4px solid var(--info);"><div class="diag-icon" style="color:var(--info);"><i class="bi bi-cash-coin"></i></div><div class="diag-value" style="color:var(--info);">${monthlyFixedExpenses.toLocaleString()} ${getCurrency()}</div><div class="diag-label">الالتزامات الشهرية الثابتة</div><div class="diag-sub">الأقساط القائمة + النفقات الدورية</div><div class="diagnostic-alert-row" style="background:var(--info-soft);color:var(--info);"><i class="bi bi-info-circle-fill"></i> إجمالي الدخل: ${totalIncome.toLocaleString()} ${getCurrency()}</div></div>
                 </div>`;
+            if (typeof PrivacySystem !== 'undefined') PrivacySystem.applyState();
         }
 
         function buildChartsLive(income, outAll, inst, rec, crd) {
@@ -2311,6 +2492,7 @@
             const pBar=document.getElementById('globalDebtProgressBar'); if(pBar) pBar.innerHTML=`<div class="progress-bar bg-success progress-bar-striped progress-bar-animated" role="progressbar" style="width:${debtProgressPercent}%;border-radius:20px;">التقدم المنجز في سداد الديون: ${debtProgressPercent}%</div>`;
             const pText=document.getElementById('globalDebtProgressText'); if(pText) pText.innerHTML=`تم التخلص وسداد <b class="text-success">${totalDebtPaidSoFar.toLocaleString()} ${getCurrency()}</b> من إجمالي الأقساط الأصلي لجميع الجهات <b>${grandTotalDebtOriginal.toLocaleString()} ${getCurrency()}</b>. المتبقي الأقساط القائمة حالياً: <b class="text-danger">${grandTotalDebtRemaining.toLocaleString()} ${getCurrency()}</b>`;
             updateNetWorthHistory();
+            if (typeof PrivacySystem !== 'undefined') PrivacySystem.applyState();
         }
 
         function updateNetWorthHistory() {
@@ -2347,6 +2529,361 @@
                 setTimeout(safeShowPrayerModal, 200);
             }
         }
+
+        // ---------------------------------------------------
+        // محرك البرمجة الخاص بنظام حماية الخصوصية المبتكر
+        // ---------------------------------------------------
+        const PrivacySystem = {
+            isSetup: false,
+            isActive: false,
+            style: 'stars', // خيارات الإخفاء: 'stars' أو 'blur'
+            pin: '',
+            autoLock: false,
+            inactivityTimer: null,
+            currentMode: 'unlock', // 'setup' أو 'unlock'
+
+            init() {
+                // تحميل البيانات المخزنة محلياً بالمتصفح
+                const encodedPin = localStorage.getItem('egyup_privacy_pin') || '';
+                this.pin = encodedPin ? atob(encodedPin) : '';
+                this.isSetup = this.pin !== '';
+                this.isActive = localStorage.getItem('egyup_privacy_active') === 'true';
+                this.style = localStorage.getItem('egyup_privacy_style') || 'stars';
+                this.autoLock = localStorage.getItem('egyup_privacy_autolock') === 'true';
+
+                // تحديث الواجهة وتطبيق حظر الأرقام الفوري
+                this.updateUIElements();
+                this.applyState();
+
+                // مستشعر الفحص الذكي بمعدل فائق السرعة لتأمين الأرصدة المدخلة حديثاً تلقائياً
+                setInterval(() => this.applyState(), 300);
+
+                // ربط الفعاليات وعقد التحكم
+                this.bindEvents();
+
+                if (this.autoLock) {
+                    this.resetInactivityTimer();
+                    this.startInactivityTracking();
+                }
+            },
+
+            bindEvents() {
+                // التحكم التفاعلي بحركة الفوكس في مربعات إدخال الرمز السري
+                const inputs = document.querySelectorAll('.pin-input-field');
+                inputs.forEach((input, index) => {
+                    input.addEventListener('input', (e) => {
+                        if (input.value.length === 1) {
+                            if (index < inputs.length - 1) {
+                                inputs[index + 1].focus();
+                            } else {
+                                this.handleSubmit();
+                            }
+                        }
+                    });
+                    input.addEventListener('keydown', (e) => {
+                        if (e.key === 'Backspace' && input.value.length === 0 && index > 0) {
+                            inputs[index - 1].focus();
+                        }
+                    });
+                });
+
+                const confirmInputs = document.querySelectorAll('.pin-confirm-field');
+                confirmInputs.forEach((input, index) => {
+                    input.addEventListener('input', (e) => {
+                        if (input.value.length === 1 && index < confirmInputs.length - 1) {
+                            confirmInputs[index + 1].focus();
+                        }
+                    });
+                    input.addEventListener('keydown', (e) => {
+                        if (e.key === 'Backspace' && input.value.length === 0 && index > 0) {
+                            confirmInputs[index - 1].focus();
+                        }
+                    });
+                });
+
+                // ربط ضغطة الزر العائم
+                document.getElementById('privacyToggleButton').addEventListener('click', () => {
+                    this.handleToggleClick();
+                });
+
+                // تأكيد إرسال الكلمة السرية
+                document.getElementById('privacySubmitBtn').addEventListener('click', () => {
+                    this.handleSubmit();
+                });
+
+                // فتح لوحة التروس والخيارات الخاصة بالخصوصية
+                document.getElementById('privacyConfigBtn').addEventListener('click', () => {
+                    const panel = document.getElementById('privacySettingsPanel');
+                    panel.classList.toggle('d-none');
+                });
+
+                // تخصيص الأنماط المبتكرة
+                document.getElementById('privacyHideStyleSelect').value = this.style;
+                document.getElementById('privacyHideStyleSelect').addEventListener('change', (e) => {
+                    this.style = e.target.value;
+                    localStorage.setItem('egyup_privacy_style', this.style);
+                    this.applyState();
+                });
+
+                document.getElementById('privacyAutoLockToggle').checked = this.autoLock;
+                document.getElementById('privacyAutoLockToggle').addEventListener('change', (e) => {
+                    this.autoLock = e.target.checked;
+                    localStorage.setItem('egyup_privacy_autolock', this.autoLock ? 'true' : 'false');
+                    if (this.autoLock) {
+                        this.startInactivityTracking();
+                    } else {
+                        this.stopInactivityTracking();
+                    }
+                });
+
+                // إعادة تعيين قفل الخصوصية بالكامل
+                document.getElementById('resetPrivacyPinBtn').addEventListener('click', () => {
+                    window.showCustomConfirm('هل أنت متأكد من رغبتك في إلغاء قفل الخصوصية بالكامل وإعادة تعيين رمز المرور الجديد؟', () => {
+                        localStorage.removeItem('egyup_privacy_pin');
+                        localStorage.removeItem('egyup_privacy_active');
+                        localStorage.removeItem('egyup_privacy_autolock');
+                        localStorage.removeItem('egyup_privacy_style');
+                        this.pin = '';
+                        this.isSetup = false;
+                        this.isActive = false;
+                        this.style = 'stars';
+                        this.autoLock = false;
+                        this.updateUIElements();
+                        this.applyState();
+                        const modalInstance = bootstrap.Modal.getInstance(document.getElementById('privacyAuthModal'));
+                        if (modalInstance) modalInstance.hide();
+                        window.showCustomAlert('تم إزالة تفعيل الخصوصية بالكامل وإعادة تعيين الحماية.', 'إعادة تعيين');
+                    });
+                });
+            },
+
+            handleToggleClick() {
+                if (!this.isSetup) {
+                    this.showAuthModal('setup');
+                } else {
+                    if (this.isActive) {
+                        this.showAuthModal('unlock');
+                    } else {
+                        this.isActive = true;
+                        localStorage.setItem('egyup_privacy_active', 'true');
+                        this.updateUIElements();
+                        this.applyState();
+                        window.showCustomAlert('تم تفعيل وضع الخصوصية وإخفاء جميع الأرصدة.', 'تم التفعيل');
+                    }
+                }
+            },
+
+            showAuthModal(mode) {
+                this.currentMode = mode;
+                const modalEl = document.getElementById('privacyAuthModal');
+                const modal = new bootstrap.Modal(modalEl);
+
+                document.querySelectorAll('.pin-input-field, .pin-confirm-field').forEach(el => el.value = '');
+                document.getElementById('privacyErrorMessage').classList.add('d-none');
+                document.getElementById('privacySettingsPanel').classList.add('d-none');
+                document.getElementById('privacyConfigBtn').classList.add('d-none');
+
+                if (mode === 'setup') {
+                    document.getElementById('privacyModalTitle').textContent = 'إعداد حماية الخصوصية المبتكر';
+                    document.getElementById('privacyModalDesc').textContent = 'يرجى تعيين رمز مرور (PIN) مكون من 4 أرقام لتأمين وعرض أرصدتك المالية عند الحاجة.';
+                    document.getElementById('privacyModalIcon').className = 'bi bi-shield-plus-fill text-primary';
+                    document.getElementById('confirmPinContainer').classList.remove('d-none');
+                } else if (mode === 'unlock') {
+                    document.getElementById('privacyModalTitle').textContent = 'فتح قفل الخصوصية والبيانات';
+                    document.getElementById('privacyModalDesc').textContent = 'أدخل رمز المرور المكون من 4 أرقام المسبق تحديده لعرض الأرصدة والبيانات الفورية الحالية.';
+                    document.getElementById('privacyModalIcon').className = 'bi bi-shield-lock-fill text-warning';
+                    document.getElementById('confirmPinContainer').classList.add('d-none');
+                    document.getElementById('privacyConfigBtn').classList.remove('d-none');
+                }
+
+                modal.show();
+                setTimeout(() => {
+                    document.querySelector('.pin-input-field').focus();
+                }, 500);
+            },
+
+            handleSubmit() {
+                const pinVal = Array.from(document.querySelectorAll('.pin-input-field')).map(i => i.value).join('');
+
+                if (pinVal.length < 4) {
+                    this.showError('يرجى ملء جميع الخانات لرمز المرور!');
+                    return;
+                }
+
+                if (this.currentMode === 'setup') {
+                    const confirmVal = Array.from(document.querySelectorAll('.pin-confirm-field')).map(i => i.value).join('');
+                    if (confirmVal.length < 4) {
+                        this.showError('يرجى كتابة تأكيد رمز المرور بالأسفل!');
+                        return;
+                    }
+                    if (pinVal !== confirmVal) {
+                        this.showError('رمزي المرور غير متطابقين بالمرة!');
+                        return;
+                    }
+
+                    this.pin = pinVal;
+                    localStorage.setItem('egyup_privacy_pin', btoa(pinVal));
+                    this.isSetup = true;
+                    this.isActive = true;
+                    localStorage.setItem('egyup_privacy_active', 'true');
+                    this.updateUIElements();
+                    this.applyState();
+
+                    const modalInstance = bootstrap.Modal.getInstance(document.getElementById('privacyAuthModal'));
+                    if (modalInstance) modalInstance.hide();
+                    window.showCustomAlert('تم إعداد الكود السري وتأمين جميع الخانات بنجاح!', 'تم الإعداد');
+
+                } else if (this.currentMode === 'unlock') {
+                    const savedPin = atob(localStorage.getItem('egyup_privacy_pin') || '');
+                    if (pinVal === savedPin) {
+                        this.isActive = false;
+                        localStorage.setItem('egyup_privacy_active', 'false');
+                        this.updateUIElements();
+                        this.applyState();
+
+                        const modalInstance = bootstrap.Modal.getInstance(document.getElementById('privacyAuthModal'));
+                        if (modalInstance) modalInstance.hide();
+                        window.showCustomAlert('تم إظهار جميع الأرقام والأرصدة بنجاح.', 'مرحبا بك');
+                    } else {
+                        this.showError('رمز المرور خاطئ! يرجى إعادة المحاولة من جديد.');
+                        document.querySelectorAll('.pin-input-field').forEach(el => el.value = '');
+                        document.querySelector('.pin-input-field').focus();
+                    }
+                }
+            },
+
+            showError(msg) {
+                const errEl = document.getElementById('privacyErrorMessage');
+                errEl.innerHTML = `<i class="bi bi-exclamation-triangle-fill me-1"></i> ${msg}`;
+                errEl.classList.remove('d-none');
+            },
+
+            updateUIElements() {
+                const btn = document.getElementById('privacyToggleButton');
+                const icon = document.getElementById('privacyToggleIcon');
+
+                if (this.isActive) {
+                    btn.style.background = "linear-gradient(135deg, #e17055, #ff7675)";
+                    icon.className = "bi bi-eye-slash-fill fs-5";
+                    btn.setAttribute('title', 'عرض الأرصدة الحالية (محمي برمز سري)');
+                } else {
+                    btn.style.background = "linear-gradient(135deg, #00b894, #55efc4)";
+                    icon.className = "bi bi-eye-fill fs-5";
+                    btn.setAttribute('title', 'حماية وإخفاء الأرصدة والبيانات بلمسة واحدة');
+                }
+
+                const container = document.getElementById('roleIndicator')?.parentNode;
+                if (container) {
+                    let indicator = document.getElementById('privacyStatusIndicator');
+                    if (this.isActive) {
+                        if (!indicator) {
+                            indicator = document.createElement('span');
+                            indicator.id = 'privacyStatusIndicator';
+                            indicator.className = 'privacy-badge-indicator';
+                            indicator.innerHTML = '<i class="bi bi-shield-fill-check"></i> الخصوصية نشطة';
+                            container.insertBefore(indicator, container.firstChild);
+                        }
+                    } else {
+                        if (indicator) {
+                            indicator.remove();
+                        }
+                    }
+                }
+            },
+
+            applyState() {
+                const hideStyle = this.style;
+
+                if (!this.isActive) {
+                    document.querySelectorAll('.privacy-applied').forEach(el => {
+                        el.classList.remove('privacy-applied', 'privacy-blurred', 'privacy-starred', 'privacy-blur-only');
+                    });
+                    return;
+                }
+
+                // المعرفات التي تتضمن الأرصدة والمال بالتطبيق الأصلي
+                const currencySymbol = window.workspaceMeta ? window.workspaceMeta.currency : "ج";
+                const balanceSelectors = [
+                    '#statsContainer h4', '#statsContainer h3', '#dueTable tbody td:nth-child(4)',
+                    '.due-table-group-header span.badge', '.diagnostic-card .diag-value',
+                    '.diagnostic-card .diagnostic-alert-row', '#globalOverviewCards h3',
+                    '#globalOverviewCards h2', '#globalDebtProgressText b', '#installmentsTableBody td:nth-child(2) div',
+                    '#installmentsTableBody td:nth-child(2) small', '#installmentsTableBody td:nth-child(3) div',
+                    '#installmentsTableBody td:nth-child(3) span', '#installmentsSummaryCard b',
+                    '#recurringTableBody td:nth-child(3)', '#cardsTableBody td:nth-child(4)',
+                    '#incomeTableBody td:nth-child(2)', '#savingsTableBody td:nth-child(3)',
+                    '#savingsTableBody td:nth-child(4)', '#savingsTableBody td:nth-child(5)',
+                    '#scheduledDebtsTableBody td:nth-child(2)', '#manual_usd_rate',
+                    '#manual_gold_ounce', '#manual_silver_ounce', '#display_gold_24',
+                    '#display_gold_21', '#display_gold_18', '#display_silver'
+                ];
+
+                balanceSelectors.forEach(selector => {
+                    document.querySelectorAll(selector).forEach(el => {
+                        if (el.tagName.toLowerCase() === 'canvas') return;
+                        el.classList.add('privacy-applied');
+                        if (hideStyle === 'stars') {
+                            el.classList.add('privacy-starred');
+                        } else {
+                            el.classList.add('privacy-blurred');
+                        }
+                    });
+                });
+
+                // التعرف التلقائي على العملة بأي حقول نصية ديناميكية أخرى
+                const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+                let node;
+                while (node = walk.nextNode()) {
+                    const text = node.nodeValue.trim();
+                    if (text.includes(currencySymbol) || text.includes('ج.م') || text.includes('EGP') || text.includes('$') || text.match(/\d+[\d,.]*\s*(ج\.م|EGP|\$|USD)/)) {
+                        const parent = node.parentNode;
+                        if (parent &&
+                            !parent.closest('.privacy-exclude') &&
+                            !parent.closest('button') &&
+                            !parent.closest('script') &&
+                            !parent.closest('style') &&
+                            !parent.closest('.modal')) {
+
+                            parent.classList.add('privacy-applied');
+                            if (hideStyle === 'stars') {
+                                parent.classList.add('privacy-starred');
+                            } else {
+                                parent.classList.add('privacy-blurred');
+                            }
+                        }
+                    }
+                }
+
+                // تمويه الرسوم البيانية كليًا للخصوصية
+                document.querySelectorAll('canvas').forEach(el => {
+                    el.classList.add('privacy-applied', 'privacy-blur-only');
+                });
+            },
+
+            startInactivityTracking() {
+                const events = ['mousedown', 'mousemove', 'keypress', 'scroll', 'touchstart'];
+                events.forEach(name => {
+                    document.addEventListener(name, () => this.resetInactivityTimer(), true);
+                });
+            },
+
+            stopInactivityTracking() {
+                if (this.inactivityTimer) clearTimeout(this.inactivityTimer);
+            },
+
+            resetInactivityTimer() {
+                if (this.inactivityTimer) clearTimeout(this.inactivityTimer);
+                if (this.autoLock && !this.isActive) {
+                    this.inactivityTimer = setTimeout(() => {
+                        this.isActive = true;
+                        localStorage.setItem('egyup_privacy_active', 'true');
+                        this.updateUIElements();
+                        this.applyState();
+                        window.showCustomAlert('تم حظر الأرصدة تلقائياً لترك الهاتف وحماية الخصوصية.', 'تنبيه');
+                    }, 60000); // 1 دقيقة خمول للقفل التلقائي
+                }
+            }
+        };
 
         // ======== التهيئة المبدئية عند الإقلاع وتوليد البيانات ========
         function initializeApp() {
@@ -2388,6 +2925,9 @@
 
             safeShowPrayerModal();
             setTimeout(()=>window.fetchLivePrices(), 1200);
+
+            // تشغيل نظام الخصوصية المبتكر فورا بعد اكتمال تهيئة التطبيق
+            PrivacySystem.init();
         }
 
         function initNotifications() {
