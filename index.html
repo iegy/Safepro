@@ -7,8 +7,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.1/font/bootstrap-icons.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js">
-    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <style>
         :root {
             --bg-primary: #f5f3f8;
@@ -326,8 +325,8 @@
                 else { btn.classList.remove('role-restricted'); btn.removeAttribute('disabled'); }
             });
         };
-        window.saveAppDataToCloud = function(){ console.warn("Cloud not ready yet."); };
-        window.saveWorkspaceConfigToCloud = function(){ console.warn("Cloud not ready yet."); };
+        window.saveAppDataToCloud = function(){ console.warn("Cloud not ready yet. Local save active."); };
+        window.saveWorkspaceConfigToCloud = function(){ console.warn("Cloud not ready yet. Local config active."); };
     </script>
 
     <!-- ======================== واجهة المستخدم ======================== -->
@@ -436,7 +435,7 @@
                 <div class="alert alert-info mt-3" id="installmentsSummaryCard" style="border-radius:var(--radius-lg);"></div>
             </div>
 
-            <!-- المصروفات (معدلة) -->
+            <!-- المصروفات -->
             <div class="tab-pane fade" id="recurringTab" role="tabpanel">
                 <div class="d-flex justify-content-between align-items-center mb-3"><h4><i class="bi bi-receipt-cutoff"></i> المصروفات</h4><button class="btn btn-success btn-sm write-action" onclick="showFormModal('recurring')"><i class="bi bi-plus-circle"></i> إضافة مصروف</button></div>
                 <input type="text" id="searchRecurring" class="form-control mb-3" placeholder="🔍 بحث..." oninput="filterTable('recurring')">
@@ -501,17 +500,17 @@
                     <div class="col-md-6">
                         <div class="glass-card h-100">
                             <h5 class="fw-bold mb-3 text-warning"><i class="bi bi-shield-fill-check"></i> التحصينات</h5>
-                            <div class="mb-3"><label class="form-label small fw-bold">شهور الطوارئ:</label><input type="number" id="set_emergency_months" class="form-control" value="6" onchange="updateWorkspaceMeta()"></div>
-                            <div class="mb-3"><label class="form-label small fw-bold">حد DTI %:</label><input type="number" id="set_max_dti" class="form-control" value="40" onchange="updateWorkspaceMeta()"></div>
+                            <div class="mb-3"><label class="form-label small fw-bold">شهور الطوارئ:</label><input type="number" id="set_emergency_months" class="form-control" value="6" min="0" onchange="updateWorkspaceMeta()"></div>
+                            <div class="mb-3"><label class="form-label small fw-bold">حد DTI %:</label><input type="number" id="set_max_dti" class="form-control" value="40" min="0" max="100" onchange="updateWorkspaceMeta()"></div>
                         </div>
                     </div>
                     <div class="col-md-12">
                         <div class="glass-card">
                             <h5 class="fw-bold mb-2 text-success"><i class="bi bi-coin"></i> محرك تسعير الذهب والفضة</h5>
                             <div class="row g-3 align-items-end">
-                                <div class="col-md-3"><label class="form-label small fw-bold">سعر الدولار (ج.م):</label><input type="number" id="manual_usd_rate" class="form-control" step="0.01" value="48.00" onchange="updateManualRate()"></div>
-                                <div class="col-md-3"><label class="form-label small fw-bold">أوقية الذهب (USD):</label><input type="number" id="manual_gold_ounce" class="form-control" step="0.01" value="1950.00" onchange="updateManualRate()"></div>
-                                <div class="col-md-3"><label class="form-label small fw-bold">أوقية الفضة (USD):</label><input type="number" id="manual_silver_ounce" class="form-control" step="0.01" value="25.00" onchange="updateManualRate()"></div>
+                                <div class="col-md-3"><label class="form-label small fw-bold">سعر الدولار (ج.م):</label><input type="number" id="manual_usd_rate" class="form-control" step="0.01" min="0" value="48.00" onchange="updateManualRate()"></div>
+                                <div class="col-md-3"><label class="form-label small fw-bold">أوقية الذهب (USD):</label><input type="number" id="manual_gold_ounce" class="form-control" step="0.01" min="0" value="1950.00" onchange="updateManualRate()"></div>
+                                <div class="col-md-3"><label class="form-label small fw-bold">أوقية الفضة (USD):</label><input type="number" id="manual_silver_ounce" class="form-control" step="0.01" min="0" value="25.00" onchange="updateManualRate()"></div>
                                 <div class="col-md-3"><button class="btn btn-primary w-100 price-refresh-btn" onclick="fetchLivePrices()"><i class="bi bi-cloud-download"></i> تحديث من البورصة</button></div>
                             </div>
                             <hr>
@@ -696,6 +695,7 @@
         async function saveAppDataToCloud(optionalWorkspaceId = null) {
             if (window.userRole === 'Viewer') return;
             const workspaceId = optionalWorkspaceId || localStorage.getItem('egyup_custom_user_id') || (currentUser ? currentUser.uid : null);
+            localStorage.setItem('egyup_raw_data_v2', JSON.stringify(window.appData)); // حفظ فوري محلياً لحماية البيانات دائمًا
             if (!workspaceId) return;
             const syncIndicator = document.getElementById('syncIndicator');
             if (syncIndicator) { syncIndicator.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status"></span> رفع...'; syncIndicator.className = 'badge bg-body-secondary py-2 px-3 small text-warning fw-bold'; }
@@ -703,13 +703,13 @@
             try {
                 await setDoc(docRef, { installments: window.appData.installments, recurring: window.appData.recurring, cards: window.appData.cards, income: window.appData.income, savings: window.appData.savings, scheduledDebts: window.appData.scheduledDebts, goals: window.appData.goals, memo: window.appData.memo });
                 if (syncIndicator) { syncIndicator.innerHTML = '<i class="bi bi-cloud-arrow-up-fill"></i> تمت المزامنة'; syncIndicator.className = 'badge bg-body-secondary py-2 px-3 small text-success fw-bold'; }
-                localStorage.setItem('egyup_raw_data_v2', JSON.stringify(window.appData));
             } catch(e) { console.error("Save error:", e); if (syncIndicator) { syncIndicator.innerHTML = '<i class="bi bi-cloud-slash-fill"></i> فشل'; syncIndicator.className = 'badge bg-body-secondary py-2 px-3 small text-danger fw-bold'; } }
         }
 
         async function saveWorkspaceConfigToCloud(optionalWorkspaceId = null) {
             if (window.userRole !== 'Owner') return;
             const workspaceId = optionalWorkspaceId || localStorage.getItem('egyup_custom_user_id') || (currentUser ? currentUser.uid : null);
+            localStorage.setItem('egyup_workspace_meta', JSON.stringify(window.workspaceMeta));
             if (!workspaceId) return;
             const configRef = doc(db, 'artifacts', APP_ID, 'users', workspaceId, 'config', 'workspace');
             try { await setDoc(configRef, { name: window.workspaceMeta.name, currency: window.workspaceMeta.currency, alertDays: window.workspaceMeta.alertDays, emergencyMonths: window.workspaceMeta.emergencyMonths, maxDti: window.workspaceMeta.maxDti }); } catch(e) { console.error("Config save error:", e); }
@@ -720,7 +720,8 @@
         window.runCloudAuth = runCloudAuth;
         runCloudAuth();
     </script>
-         <!-- ==================== الجزء الثاني المُعدّل: JavaScript مع إصلاح عرض المصروفات الدورية في أي شهر ==================== -->
+    
+    <!-- ==================== JavaScript الفني وإصلاح عرض البيانات الحسابية ==================== -->
     <script>
         // ======== دوال التنبيهات الأساسية ========
         window.showCustomAlert = function(message, title = "تنبيه") {
@@ -728,17 +729,19 @@
             if (!modalEl) { alert(message); return; }
             document.getElementById('customAlertTitle').textContent = title;
             document.getElementById('customAlertBody').innerHTML = message;
-            new bootstrap.Modal(modalEl).show();
+            if (typeof bootstrap !== 'undefined' && bootstrap.Modal) { new bootstrap.Modal(modalEl).show(); }
         };
         window.showCustomConfirm = function(message, callback, title = "تأكيد") {
             const modalEl = document.getElementById('customConfirmModal');
             if (!modalEl) { if (confirm(message)) callback(); return; }
             document.getElementById('customConfirmTitle').textContent = title;
             document.getElementById('customConfirmBody').innerHTML = message;
-            const modal = new bootstrap.Modal(modalEl);
-            document.getElementById('customConfirmYes').onclick = () => { modal.hide(); callback(); };
-            document.getElementById('customConfirmNo').onclick = () => modal.hide();
-            modal.show();
+            if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+                const modal = new bootstrap.Modal(modalEl);
+                document.getElementById('customConfirmYes').onclick = () => { modal.hide(); callback(); };
+                document.getElementById('customConfirmNo').onclick = () => modal.hide();
+                modal.show();
+            }
         };
         window.showCustomPrompt = function(message, defaultValue, callback, title = "إدخال") {
             const modalEl = document.getElementById('customPromptModal');
@@ -746,9 +749,11 @@
             document.getElementById('customPromptTitle').textContent = title;
             document.getElementById('customPromptMessage').innerHTML = message;
             document.getElementById('customPromptInput').value = defaultValue || '';
-            const modal = new bootstrap.Modal(modalEl);
-            document.getElementById('customPromptOk').onclick = () => { modal.hide(); callback(document.getElementById('customPromptInput').value); };
-            modal.show();
+            if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+                const modal = new bootstrap.Modal(modalEl);
+                document.getElementById('customPromptOk').onclick = () => { modal.hide(); callback(document.getElementById('customPromptInput').value); };
+                modal.show();
+            }
         };
 
         // ======== دوال مساعدة عامة ========
@@ -801,7 +806,6 @@
             let totalAmount = 0, totalPaidCount = 0, totalCountSum = 0, totalPaidAmount = 0;
             let totalMonthly = 0, totalRemaining = 0;
             let nextDueDate = null;
-            const now = new Date();
 
             groupItems.forEach(item => {
                 const ta = parseFloat(item.totalAmount) || 0;
@@ -857,7 +861,6 @@
                 const rowClass = isExpanded ? 'expanded' : '';
                 const iconRotate = isExpanded ? 'transform: rotate(90deg);' : '';
 
-                // صف رئيسي للمجموعة
                 let groupRow = `
                 <tr class="entity-group-row ${rowClass}" data-entity="${entity}" onclick="toggleEntityGroup('${entity}')" style="cursor:pointer; background:var(--bg-secondary);">
                     <td>
@@ -884,7 +887,6 @@
 
                 tbody.innerHTML += groupRow;
 
-                // صفوف فرعية (الأقساط الفردية)
                 items.forEach((item, idx) => {
                     const paid = parseInt(item.paidCount) || 0;
                     const total = parseInt(item.totalCount) || 0;
@@ -920,11 +922,10 @@
 
             window.applyPermissionsUI();
         }
-
         window.renderInstallmentsTable = renderInstallmentsTable;
 
         function toggleEntityGroup(entity) {
-            window.expandedEntities[entity] = window.expandedEntities[entity] === false ? true : false;
+            window.expandedEntities[entity] = window.expandedEntities[entity] === false;
             const groupRow = document.querySelector(`tr.entity-group-row[data-entity="${entity}"]`);
             const childRows = document.querySelectorAll(`tr.entity-child-row[data-parent="${entity}"]`);
             const icon = groupRow ? groupRow.querySelector('.group-toggle-icon') : null;
@@ -973,7 +974,6 @@
             if (window.userRole === 'Viewer') { showCustomAlert('صلاحية قراءة فقط.', 'خطأ'); return; }
             const groups = groupInstallmentsByEntity();
             const items = groups[entity] || [];
-            const now = new Date();
             let earliestItem = null;
             let earliestDue = null;
 
@@ -1012,7 +1012,6 @@
             const alertDaysLimit = window.workspaceMeta.alertDays || 3;
             const allItems = { overdue: [], dueToday: [], dueSoon: [], upcoming: [] };
 
-            // الأقساط
             window.appData.installments.forEach(item => {
                 const total = parseInt(item.totalCount) || 0;
                 const paid = parseInt(item.paidCount) || 0;
@@ -1029,7 +1028,6 @@
                 }
             });
 
-            // البطاقات
             window.appData.cards.forEach(item => {
                 const due = calculateCreditCardDueDate(item.purchaseDate);
                 due.setHours(0, 0, 0, 0);
@@ -1041,7 +1039,6 @@
                 else if (diff <= 14) allItems.upcoming.push(obj);
             });
 
-            // الديون المجدولة
             window.appData.scheduledDebts.forEach(item => {
                 const due = new Date(item.dueDate);
                 due.setHours(0, 0, 0, 0);
@@ -1053,7 +1050,6 @@
                 else if (diff <= 14) allItems.upcoming.push(obj);
             });
 
-            // المصروفات بجميع أنواعها
             window.appData.recurring.forEach(item => {
                 const expenseType = item.expenseType || 'recurring';
                 const amount = parseFloat(item.amount) || 0;
@@ -1137,11 +1133,7 @@
                 if (totalAlerts > 0) {
                     badge.textContent = totalAlerts;
                     badge.style.display = 'block';
-                    if (totalOverdue > 0 || totalDueToday > 0) {
-                        badge.classList.add('blink-alert');
-                    } else {
-                        badge.classList.remove('blink-alert');
-                    }
+                    badge.classList.toggle('blink-alert', totalOverdue > 0 || totalDueToday > 0);
                 } else {
                     badge.style.display = 'none';
                     badge.classList.remove('blink-alert');
@@ -1192,7 +1184,7 @@
             }
 
             modalBody.innerHTML = html;
-            new bootstrap.Modal(document.getElementById('alertsModal')).show();
+            if (typeof bootstrap !== 'undefined' && bootstrap.Modal) { new bootstrap.Modal(document.getElementById('alertsModal')).show(); }
         }
         window.showAlertsPanel = showAlertsPanel;
 
@@ -1387,7 +1379,7 @@
         }
         window.renderAllModulesTables = renderAllModulesTables;
 
-        // ======== دوال النماذج ========
+        // ======== دوال النماذج ومحددات الأمان منع السوالب ========
         let currentEditType = '';
         let currentEditIndex = null;
 
@@ -1404,10 +1396,10 @@
                 let item = isEdit ? window.appData.installments[editIndex] : {};
                 body.innerHTML = `
                     <input type="text" id="in_ent" class="form-control mb-2" placeholder="الجهة" value="${item.entity||''}">
-                    <input type="number" id="in_tot" class="form-control mb-2" placeholder="المبلغ الكلي" value="${item.totalAmount||''}">
-                    <input type="number" id="in_mon" class="form-control mb-2" placeholder="القسط الشهري" value="${item.monthlyAmount||''}">
-                    <input type="number" id="in_cnt" class="form-control mb-2" placeholder="عدد الشهور" value="${item.totalCount||''}">
-                    <input type="number" id="in_pad" class="form-control mb-2" placeholder="المسددة" value="${item.paidCount||0}">
+                    <input type="number" id="in_tot" class="form-control mb-2" placeholder="المبلغ الكلي" min="0" step="0.01" value="${item.totalAmount||''}">
+                    <input type="number" id="in_mon" class="form-control mb-2" placeholder="القسط الشهري" min="0" step="0.01" value="${item.monthlyAmount||''}">
+                    <input type="number" id="in_cnt" class="form-control mb-2" placeholder="عدد الشهور" min="1" step="1" value="${item.totalCount||''}">
+                    <input type="number" id="in_pad" class="form-control mb-2" placeholder="المسددة" min="0" step="1" value="${item.paidCount||0}">
                     <label class="small text-muted">تاريخ أول قسط:</label><input type="date" id="in_str" class="form-control" value="${item.startDate||''}">
                 `;
             } else if (type === 'recurring') {
@@ -1420,12 +1412,12 @@
                         <option value="one-time" ${currentType==='one-time'?'selected':''}>مصروف لمرة واحدة</option>
                     </select>
                     <input type="text" id="re_cat" class="form-control mb-2" placeholder="الفئة" value="${item.category||''}">
-                    <input type="number" id="re_amt" class="form-control mb-2" placeholder="المبلغ" value="${item.amount||''}">
+                    <input type="number" id="re_amt" class="form-control mb-2" placeholder="المبلغ" min="0" step="0.01" value="${item.amount||''}">
                     <div id="expenseDateFields">
                         ${currentType === 'one-time' ? `
                         <label class="small text-muted">تاريخ الاستحقاق:</label><input type="date" id="re_dueDate" class="form-control" value="${item.dueDate||''}">
                         ` : `
-                        <input type="number" id="re_day" class="form-control" placeholder="يوم الاستحقاق الشهري" value="${item.day||''}">
+                        <input type="number" id="re_day" class="form-control" placeholder="يوم الاستحقاق الشهري" min="1" max="31" value="${item.day||''}">
                         `}
                     </div>
                 `;
@@ -1434,15 +1426,15 @@
                 body.innerHTML = `
                     <input type="text" id="ca_bnk" class="form-control mb-2" placeholder="البنك" value="${item.bank||''}">
                     <input type="text" id="ca_nam" class="form-control mb-2" placeholder="نوع الكارت" value="${item.cardName||''}">
-                    <input type="number" id="ca_req" class="form-control mb-2" placeholder="المبلغ" value="${item.requiredAmount||''}">
+                    <input type="number" id="ca_req" class="form-control mb-2" placeholder="المبلغ" min="0" step="0.01" value="${item.requiredAmount||''}">
                     <label class="small text-muted">تاريخ الشراء:</label><input type="date" id="ca_pdt" class="form-control" value="${item.purchaseDate||''}">
                 `;
             } else if (type === 'income') {
                 let item = isEdit ? window.appData.income[editIndex] : {};
                 body.innerHTML = `
                     <input type="text" id="inc_src" class="form-control mb-2" placeholder="المصدر" value="${item.source||''}">
-                    <input type="number" id="inc_amt" class="form-control mb-2" placeholder="المبلغ" value="${item.amount||''}">
-                    <input type="number" id="inc_day" class="form-control" placeholder="يوم الإيداع" value="${item.day||''}">
+                    <input type="number" id="inc_amt" class="form-control mb-2" placeholder="المبلغ" min="0" step="0.01" value="${item.amount||''}">
+                    <input type="number" id="inc_day" class="form-control" placeholder="يوم الإيداع" min="1" max="31" value="${item.day||''}">
                 `;
             } else if (type === 'savings') {
                 let item = isEdit ? window.appData.savings[editIndex] : {};
@@ -1454,8 +1446,8 @@
                         <option value="silver" ${item.assetType==='silver'?'selected':''}>فضة</option>
                     </select>
                     <input type="text" id="sav_nam" class="form-control mb-2" placeholder="اسم الصندوق" value="${item.goalName||''}">
-                    <input type="number" id="sav_cur" class="form-control mb-2" placeholder="الرصيد/الوزن" value="${item.currentAmount||0}">
-                    <input type="number" id="sav_tgt" class="form-control mb-2" placeholder="المستهدف" value="${item.targetAmount||0}">
+                    <input type="number" id="sav_cur" class="form-control mb-2" placeholder="الرصيد/الوزن" min="0" step="any" value="${item.currentAmount||0}">
+                    <input type="number" id="sav_tgt" class="form-control mb-2" placeholder="المستهدف" min="0" step="any" value="${item.targetAmount||0}">
                     <div id="sav_extra_fields"></div>
                 `;
                 setTimeout(adjustSavingsInputs, 50);
@@ -1463,14 +1455,14 @@
                 let item = isEdit ? window.appData.scheduledDebts[editIndex] : {};
                 body.innerHTML = `
                     <input type="text" id="sd_desc" class="form-control mb-2" placeholder="الوصف" value="${item.description||''}">
-                    <input type="number" id="sd_amt" class="form-control mb-2" placeholder="المبلغ" value="${item.amount||''}">
+                    <input type="number" id="sd_amt" class="form-control mb-2" placeholder="المبلغ" min="0" step="0.01" value="${item.amount||''}">
                     <label class="small text-muted">تاريخ الاستحقاق:</label><input type="date" id="sd_date" class="form-control mb-2" value="${item.dueDate||''}">
                     <textarea id="sd_notes" class="form-control" rows="2" placeholder="ملاحظات">${item.notes||''}</textarea>
                 `;
             }
 
             document.getElementById('formModalSubmitBtn').onclick = processFormSubmit;
-            new bootstrap.Modal(document.getElementById('formModal')).show();
+            if (typeof bootstrap !== 'undefined' && bootstrap.Modal) { new bootstrap.Modal(document.getElementById('formModal')).show(); }
         }
         window.showFormModal = showFormModal;
 
@@ -1481,7 +1473,7 @@
             if (type === 'one-time') {
                 container.innerHTML = `<label class="small text-muted">تاريخ الاستحقاق:</label><input type="date" id="re_dueDate" class="form-control">`;
             } else {
-                container.innerHTML = `<input type="number" id="re_day" class="form-control" placeholder="يوم الاستحقاق الشهري">`;
+                container.innerHTML = `<input type="number" id="re_day" class="form-control" placeholder="يوم الاستحقاق الشهري" min="1" max="31">`;
             }
         }
         window.toggleExpenseDateFields = toggleExpenseDateFields;
@@ -1501,8 +1493,8 @@
                         <option value="21" ${defaultKarat==21?'selected':''}>21</option>
                         <option value="18" ${defaultKarat==18?'selected':''}>18</option>
                     </select>
-                    <input type="number" id="sav_price_gram" class="form-control mb-2" placeholder="سعر الجرام (تلقائي)" value="${defaultPrice||''}">
-                    <input type="number" id="sav_purchase" class="form-control mb-2" placeholder="ثمن الشراء" value="${item.purchasePrice||''}">
+                    <input type="number" id="sav_price_gram" class="form-control mb-2" placeholder="سعر الجرام" min="0" step="0.01" value="${defaultPrice||''}">
+                    <input type="number" id="sav_purchase" class="form-control mb-2" placeholder="ثمن الشراء" min="0" step="0.01" value="${item.purchasePrice||''}">
                     <label class="small text-muted">تاريخ الحيازة:</label><input type="date" id="sav_pdate" class="form-control" value="${item.purchaseDate||''}">
                 `;
             } else if (type === 'silver') {
@@ -1514,8 +1506,8 @@
                         <option value="925" ${(item.silverPurity||'999')=='925'?'selected':''}>925</option>
                         <option value="900" ${(item.silverPurity||'999')=='900'?'selected':''}>900</option>
                     </select>
-                    <input type="number" id="sav_price_gram" class="form-control mb-2" placeholder="سعر الجرام (تلقائي)" value="${defaultPrice||''}">
-                    <input type="number" id="sav_purchase" class="form-control mb-2" placeholder="ثمن الشراء" value="${item.purchasePrice||''}">
+                    <input type="number" id="sav_price_gram" class="form-control mb-2" placeholder="سعر الجرام" min="0" step="0.01" value="${defaultPrice||''}">
+                    <input type="number" id="sav_purchase" class="form-control mb-2" placeholder="ثمن الشراء" min="0" step="0.01" value="${item.purchasePrice||''}">
                     <label class="small text-muted">تاريخ الحيازة:</label><input type="date" id="sav_pdate" class="form-control" value="${item.purchaseDate||''}">
                 `;
             } else {
@@ -1549,20 +1541,20 @@
                     let monthlyAmount = parseFloat(document.getElementById('in_mon')?.value) || 0;
                     let totalCount = parseInt(document.getElementById('in_cnt')?.value) || 0;
                     let startDate = document.getElementById('in_str')?.value || '';
-                    if (isEmptyOrZero(entity) || isEmptyOrZero(totalAmount) || isEmptyOrZero(monthlyAmount) || isEmptyOrZero(totalCount) || isEmptyOrZero(startDate)) { showErr('بيانات غير مكتملة!'); return; }
-                    obj = { entity, totalAmount, monthlyAmount, totalCount, paidCount: parseInt(document.getElementById('in_pad')?.value) || 0, startDate };
+                    if (isEmptyOrZero(entity) || totalAmount <= 0 || monthlyAmount <= 0 || totalCount <= 0 || isEmptyOrZero(startDate)) { showErr('البيانات غير مكتملة أو تحتوي على قيم خاطئة!'); return; }
+                    obj = { entity, totalAmount, monthlyAmount, totalCount, paidCount: Math.max(0, parseInt(document.getElementById('in_pad')?.value) || 0), startDate };
                 } else if (type === 'recurring') {
                     let category = document.getElementById('re_cat')?.value?.trim() || '';
                     let amount = parseFloat(document.getElementById('re_amt')?.value) || 0;
                     let expenseType = document.getElementById('re_expenseType')?.value || 'recurring';
-                    if (isEmptyOrZero(category) || isEmptyOrZero(amount)) { showErr('بيانات غير مكتملة!'); return; }
+                    if (isEmptyOrZero(category) || amount <= 0) { showErr('بيانات غير مكتملة أو مبالغ غير صحيحة!'); return; }
                     if (expenseType === 'one-time') {
                         let dueDate = document.getElementById('re_dueDate')?.value || '';
                         if (isEmptyOrZero(dueDate)) { showErr('تاريخ الاستحقاق مطلوب للمصروف لمرة واحدة!'); return; }
                         obj = { category, amount, expenseType, dueDate };
                     } else {
                         let day = parseInt(document.getElementById('re_day')?.value) || 0;
-                        if (isEmptyOrZero(day)) { showErr('يوم الاستحقاق مطلوب!'); return; }
+                        if (day <= 0 || day > 31) { showErr('يوم الاستحقاق الشهري يجب أن يكون بين 1 و 31!'); return; }
                         obj = { category, amount, expenseType, day };
                     }
                 } else if (type === 'card') {
@@ -1570,29 +1562,29 @@
                     let cardName = document.getElementById('ca_nam')?.value?.trim() || '';
                     let requiredAmount = parseFloat(document.getElementById('ca_req')?.value) || 0;
                     let purchaseDate = document.getElementById('ca_pdt')?.value || '';
-                    if (isEmptyOrZero(bank) || isEmptyOrZero(cardName) || isEmptyOrZero(requiredAmount) || isEmptyOrZero(purchaseDate)) { showErr('بيانات غير مكتملة!'); return; }
+                    if (isEmptyOrZero(bank) || isEmptyOrZero(cardName) || requiredAmount <= 0 || isEmptyOrZero(purchaseDate)) { showErr('بيانات غير مكتملة أو مبالغ غير صحيحة!'); return; }
                     obj = { bank, cardName, requiredAmount, purchaseDate };
                 } else if (type === 'income') {
                     let source = document.getElementById('inc_src')?.value?.trim() || '';
                     let amount = parseFloat(document.getElementById('inc_amt')?.value) || 0;
                     let day = parseInt(document.getElementById('inc_day')?.value) || 0;
-                    if (isEmptyOrZero(source) || isEmptyOrZero(amount) || isEmptyOrZero(day)) { showErr('بيانات غير مكتملة!'); return; }
+                    if (isEmptyOrZero(source) || amount <= 0 || day <= 0 || day > 31) { showErr('بيانات الدخل المضافة غير صحيحة!'); return; }
                     obj = { source, amount, day };
                 } else if (type === 'savings') {
                     let assetType = document.getElementById('sav_type')?.value || 'cash';
                     let goalName = document.getElementById('sav_nam')?.value?.trim() || '';
                     let currentAmount = parseFloat(document.getElementById('sav_cur')?.value) || 0;
-                    if (isEmptyOrZero(goalName)) { showErr('اسم الصندوق مطلوب!'); return; }
-                    obj = { assetType, goalName, currentAmount, targetAmount: parseFloat(document.getElementById('sav_tgt')?.value) || 0 };
+                    if (isEmptyOrZero(goalName) || currentAmount < 0) { showErr('اسم الصندوق مطلوب والرصيد لا يمكن أن يكون سالباً!'); return; }
+                    obj = { assetType, goalName, currentAmount, targetAmount: Math.max(0, parseFloat(document.getElementById('sav_tgt')?.value) || 0) };
                     if (assetType === 'gold') {
                         obj.karat = parseInt(document.getElementById('sav_karat')?.value) || 24;
-                        obj.currentPricePerGram = parseFloat(document.getElementById('sav_price_gram')?.value) || getLivePriceForGold(obj.karat);
-                        obj.purchasePrice = parseFloat(document.getElementById('sav_purchase')?.value) || 0;
+                        obj.currentPricePerGram = Math.max(0, parseFloat(document.getElementById('sav_price_gram')?.value) || getLivePriceForGold(obj.karat));
+                        obj.purchasePrice = Math.max(0, parseFloat(document.getElementById('sav_purchase')?.value) || 0);
                         obj.purchaseDate = document.getElementById('sav_pdate')?.value || '';
                     } else if (assetType === 'silver') {
                         obj.silverPurity = document.getElementById('sav_purity')?.value || '999';
-                        obj.currentPricePerGram = parseFloat(document.getElementById('sav_price_gram')?.value) || window.livePrices.silverPerGram;
-                        obj.purchasePrice = parseFloat(document.getElementById('sav_purchase')?.value) || 0;
+                        obj.currentPricePerGram = Math.max(0, parseFloat(document.getElementById('sav_price_gram')?.value) || window.livePrices.silverPerGram);
+                        obj.purchasePrice = Math.max(0, parseFloat(document.getElementById('sav_purchase')?.value) || 0);
                         obj.purchaseDate = document.getElementById('sav_pdate')?.value || '';
                     }
                 } else if (type === 'scheduledDebt') {
@@ -1600,15 +1592,14 @@
                     let amount = parseFloat(document.getElementById('sd_amt')?.value) || 0;
                     let dueDate = document.getElementById('sd_date')?.value || '';
                     let notes = document.getElementById('sd_notes')?.value?.trim() || '';
-                    if (isEmptyOrZero(description) || isEmptyOrZero(amount) || isEmptyOrZero(dueDate)) { showErr('بيانات غير مكتملة!'); return; }
+                    if (isEmptyOrZero(description) || amount <= 0 || isEmptyOrZero(dueDate)) { showErr('بيانات الدين المجدول غير كاملة!'); return; }
                     obj = { description, amount, dueDate, notes };
                 }
 
+                const key = type === 'installment' ? 'installments' : type === 'recurring' ? 'recurring' : type === 'card' ? 'cards' : type === 'income' ? 'income' : type === 'savings' ? 'savings' : 'scheduledDebts';
                 if (isEdit) {
-                    const key = type === 'installment' ? 'installments' : type === 'recurring' ? 'recurring' : type === 'card' ? 'cards' : type === 'income' ? 'income' : type === 'savings' ? 'savings' : 'scheduledDebts';
                     window.appData[key][idx] = obj;
                 } else {
-                    const key = type === 'installment' ? 'installments' : type === 'recurring' ? 'recurring' : type === 'card' ? 'cards' : type === 'income' ? 'income' : type === 'savings' ? 'savings' : 'scheduledDebts';
                     window.appData[key].push(obj);
                 }
 
@@ -1653,12 +1644,14 @@
         function quickDepositSavings(idx) {
             if (window.userRole === 'Viewer') { showCustomAlert('صلاحية قراءة فقط.', 'خطأ'); return; }
             showCustomPrompt('أدخل الرصيد الجديد:', window.appData.savings[idx].currentAmount, (val) => {
-                if (val && !isNaN(val)) {
+                if (val && !isNaN(val) && parseFloat(val) >= 0) {
                     window.appData.savings[idx].currentAmount = parseFloat(val);
                     backupDataLocally();
                     renderAllModulesTables();
                     calculateFinanceReport();
                     calculateGlobalOverview();
+                } else if (val) {
+                    showCustomAlert('الرصيد يجب أن يكون قيمة موجبة صحيحة!');
                 }
             });
         }
@@ -1733,7 +1726,7 @@
                 renderGoals();
                 bootstrap.Modal.getInstance(document.getElementById('formModal')).hide();
             };
-            new bootstrap.Modal(document.getElementById('formModal')).show();
+            if (typeof bootstrap !== 'undefined' && bootstrap.Modal) { new bootstrap.Modal(document.getElementById('formModal')).show(); }
         }
         window.showGoalFormModal = showGoalFormModal;
 
@@ -1767,7 +1760,7 @@
         }
         window.loadMemoData = loadMemoData;
 
-        // ======== التصدير والاستيراد ========
+        // ======== التصدير والاستيراد الآمن ========
         function exportDataJSON() {
             let blob = new Blob([JSON.stringify(window.appData, null, 2)], { type: 'application/json' });
             let a = document.createElement('a');
@@ -1794,11 +1787,11 @@
                         calculateGlobalOverview();
                         renderSmartAlertsPanel();
                         loadMemoData();
-                        showCustomAlert('✅ استيراد ناجح.', 'نجاح');
-                    } else { showCustomAlert('⚠️ الملف غير متوافق.', 'خطأ'); }
-                } catch (err) { showCustomAlert('⚠️ الملف تالف.', 'خطأ'); }
+                        showCustomAlert('✅ استيراد ناجح وبنية الملف سليمة.', 'نجاح');
+                    } else { showCustomAlert('⚠️ الملف المرفوع غير متوافق مع بنية النظام.', 'خطأ'); }
+                } catch (err) { showCustomAlert('⚠️ الملف تالف أو لا يحتوي على كود JSON صحيح.', 'خطأ'); }
             };
-            reader.readAsText(event.target.files[0]);
+            if(event.target.files[0]) { reader.readAsText(event.target.files[0]); }
         }
         window.importDataJSON = importDataJSON;
 
@@ -1816,7 +1809,6 @@
                 });
                 rows.forEach(r => {
                     const isGroup = r.classList.contains('entity-group-row');
-                    const isChild = r.classList.contains('entity-child-row');
                     const entity = isGroup ? r.getAttribute('data-entity') : r.getAttribute('data-parent');
                     if (q === '' || entitiesToShow.has(entity)) { r.style.display = ''; }
                     else { r.style.display = 'none'; }
@@ -1923,7 +1915,7 @@
 
         function showCloudSyncModal() {
             const modalEl = document.getElementById('cloudModal');
-            if (modalEl) new bootstrap.Modal(modalEl).show();
+            if (modalEl && typeof bootstrap !== 'undefined' && bootstrap.Modal) new bootstrap.Modal(modalEl).show();
         }
         window.showCloudSyncModal = showCloudSyncModal;
 
@@ -1940,7 +1932,7 @@
         }
         window.updateWorkspaceMeta = updateWorkspaceMeta;
 
-        // ======== التقارير (المُحدثة) ========
+        // ======== التقارير ========
         let activeView = 'monthly';
         let chartInstanceBar = null, chartInstanceDoughnut = null, chartInstanceNetWorth = null;
         window.notificationsEnabled = false;
@@ -2002,7 +1994,7 @@
                         }
                     }
                 });
-                // 🔧 إصلاح: حساب المصروفات الدورية مباشرة داخل الشهر المختار
+                
                 window.appData.recurring.forEach(item => {
                     let amt = parseFloat(item.amount) || 0;
                     const expenseType = item.expenseType || 'recurring';
@@ -2010,20 +2002,16 @@
                     if (expenseType === 'one-time') {
                         due = new Date(item.dueDate);
                     } else {
-                        // تحديد تاريخ الاستحقاق في الشهر/السنة المحددين
                         const day = parseInt(item.day);
-                        const lastDayOfMonth = new Date(selYear, selMonth, 0).getDate(); // selMonth هنا 1-12 لكن الدالة تحتاج 0-11، new Date(yr, monthIndex, 0) يعطي آخر يوم في الشهر السابق لذا selMonth هو الشهر الصحيح بالفعل (1-12) ويمثل الشهر التالي، لكننا نريد آخر يوم في selMonth. الطريقة الصحيحة: new Date(selYear, selMonth, 0) حيث selMonth هو الشهر (1-12) فإذا كان selMonth=8 نمرر 8 كشهر index وهو سبتمبر (0-indexed) ونطلب اليوم 0 يعطي آخر يوم في أغسطس. لذا يجب أن نمرر selMonth كما هو لأنه من 1-12 وعند استخدامه كـ monthIndex في Date فإنه يعطي الشهر التالي. لتجنب الالتباس: let lastDay = new Date(selYear, selMonth, 0).getDate(); لأن selMonth مثلاً 8 يعني شهر سبتمبر (index 8) واليوم 0 يعطي آخر يوم في أغسطس (الشهر المطلوب). لكن الأفضل: let lastDay = new Date(selYear, selMonth, 0).getDate(); حيث selMonth هو 1-12، إذا مررنا selMonth=8 فسيكون monthIndex=8 (سبتمبر) واليوم 0 -> 31 أغسطس، وهو المطلوب. لكن selMonth هنا هو الشهر المطلوب، لذا نحتاج آخر يوم في ذلك الشهر. الطريقة المضمونة: new Date(selYear, selMonth, 0).getDate() تعمل لأن الشهر selMonth (1-12) يعطي الشهر التالي في الفهرس، لذا آخر يوم من الشهر المطلوب هو اليوم 0 من الشهر التالي. مثال: selMonth=8 (أغسطس)، new Date(2026, 8, 0) -> 31 يوليو؟ لا! new Date(year, monthIndex, day) حيث monthIndex 0-11. إذا أعطيت 8 فهو سبتمبر. اليوم 0 من سبتمبر يعطي آخر يوم في أغسطس. صحيح. إذن new Date(selYear, selMonth, 0).getDate() يعطي آخر يوم في الشهر selMonth. تمام.
                         const lastDay = new Date(selYear, selMonth, 0).getDate();
                         const dueDay = Math.min(day, lastDay);
-                        due = new Date(selYear, selMonth - 1, dueDay); // شهر selMonth-1 لأن Date يستخدم 0-11
+                        due = new Date(selYear, selMonth - 1, dueDay);
                     }
-                    // التحقق من أن التاريخ يقع في الشهر المطلوب (يجب أن يكون كذلك تلقائياً)
                     if (due.getMonth() + 1 === selMonth && due.getFullYear() === selYear) {
                         totalOutRecurring += amt;
                         let status = getDueStatus(due);
                         addGroupedDue(`expense_${item.category}`, `🧾 ${item.category}`, item.category, due, amt, status);
                     }
-                    // تنبيه اليوم للدوري والمرة الواحدة
                     if (expenseType === 'recurring' && parseInt(item.day) === todayDay && alertBox) {
                         alertBox.innerHTML += `<div class="today-alert shadow-sm" style="border-right:4px solid var(--warning);background:var(--warning-soft);padding:14px 18px;border-radius:var(--radius-md);margin-bottom:16px;">💡 استحقاق اليوم: <b>${item.category}</b> بقيمة <b>${amt.toLocaleString()} ${getCurrency()}</b></div>`;
                     }
@@ -2169,7 +2157,7 @@
 
         function buildChartsLive(income, outAll, inst, rec, crd) {
             let ctxBar = document.getElementById('barChart'), ctxDoughnut = document.getElementById('doughnutChart');
-            if (!ctxBar || !ctxDoughnut) return;
+            if (!ctxBar || !ctxDoughnut || typeof Chart === 'undefined') return;
             let isDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
             let labelColor = isDark ? '#e8e6f0' : '#2d2b32';
             if (chartInstanceBar) chartInstanceBar.destroy();
@@ -2180,7 +2168,7 @@
 
         function buildNetWorthChart() {
             let ctx = document.getElementById('netWorthChart');
-            if (!ctx) return;
+            if (!ctx || typeof Chart === 'undefined') return;
             let isDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
             let labelColor = isDark ? '#e8e6f0' : '#2d2b32';
             let history = JSON.parse(localStorage.getItem('egyup_networth_history') || '[]');
@@ -2245,7 +2233,17 @@
             setInterval(()=>{let el=document.getElementById('liveDateTime'); if(el){let n=new Date(); el.textContent=n.toLocaleDateString('ar-EG',{weekday:'long',year:'numeric',month:'long',day:'numeric'})+' | '+n.toLocaleTimeString('ar-EG');}},1000);
         }
 
-        // ======== التهيئة ========
+        // ======== دوال الحماية من سباق تحميل المكتبات الخارجية ========
+        function safeShowPrayerModal() {
+            if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+                const modalEl = document.getElementById('prayerModal');
+                if (modalEl) { new bootstrap.Modal(modalEl).show(); }
+            } else {
+                setTimeout(safeShowPrayerModal, 200);
+            }
+        }
+
+        // ======== التهيئة المبدئية عند الإقلاع ========
         function initializeApp() {
             let now=new Date();
             document.getElementById('filterMonth').value=now.getMonth()+1;
@@ -2263,6 +2261,10 @@
             document.getElementById('set_max_dti').value=window.workspaceMeta.maxDti;
             document.getElementById('workspaceTitleDisplay').textContent=window.workspaceMeta.name;
 
+            let localTheme = localStorage.getItem('egyup_theme_choice') || 'light';
+            document.documentElement.setAttribute('data-bs-theme', localTheme);
+            document.getElementById('darkModeBtn').innerHTML = localTheme === 'dark' ? '<i class="bi bi-sun-fill text-warning"></i>' : '<i class="bi bi-moon-fill"></i>';
+
             renderAllModulesTables(); renderGoals();
             calculateFinanceReport(); calculateGlobalOverview();
             loadMemoData(); updateNetWorthHistory();
@@ -2272,8 +2274,8 @@
             const tips=["الادخار ليس ما يتبقى بعد الإنفاق، بل الإنفاق هو ما يتبقى بعد الادخار.","تجنب شراء الأشياء التي لا تحتاجها لتثير إعجاب أشخاص لا تحبهم.","ابدأ ببناء صندوق الطوارئ أولاً ليغطي مصروفاتك لـ 3 إلى 6 أشهر.","استثمر في الذهب أو الأصول المادية دائمًا لحفظ قيمة مدخراتك من التضخم.","حاول دائمًا خفض نسبة ديونك الشهرية لأقل من 40% من دخلك الإجمالي.","تتبع كل قرش تصرفه؛ فالتسريبات الصغيرة قادرة على إغراق أكبر السفن!"];
             document.getElementById('financialTipText').textContent=tips[Math.floor(Math.random()*tips.length)];
 
-            setTimeout(()=>{try{new bootstrap.Modal(document.getElementById('prayerModal')).show();}catch(e){}},600);
-            setTimeout(()=>fetchLivePrices(),1000);
+            safeShowPrayerModal();
+            setTimeout(()=>fetchLivePrices(), 1200);
         }
 
         function initNotifications() {
@@ -2283,7 +2285,6 @@
         document.addEventListener('DOMContentLoaded',()=>{startClock(); initializeApp();});
     </script>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js">
-    </script>
-    </body>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
 </html>
