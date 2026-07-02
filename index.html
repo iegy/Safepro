@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Egyup Cloud System - V2.6 Pro</title>
+    <title>Egyup Cloud System - V2.8 Pro (Expense Types)</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.1/font/bootstrap-icons.min.css">
@@ -34,9 +34,12 @@
             --warning-soft: #fff9ed;
             --info: #74b9ff;
             --info-soft: #eef6ff;
+            --overdue: #d63031;
+            --overdue-soft: #ffeaea;
             --primary-gradient: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
             --success-gradient: linear-gradient(135deg, #00b894 0%, #55efc4 100%);
             --danger-gradient: linear-gradient(135deg, #e17055 0%, #fab1a0 100%);
+            --overdue-gradient: linear-gradient(135deg, #d63031 0%, #ff7675 100%);
             --radius-lg: 20px;
             --radius-xl: 24px;
             --transition-smooth: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -59,6 +62,7 @@
             --danger-soft: #3d201a;
             --warning-soft: #3d3318;
             --info-soft: #1a2d3d;
+            --overdue-soft: #3d1a1a;
         }
         * {
             box-sizing: border-box;
@@ -144,318 +148,144 @@
             animation: marquee 30s linear infinite;
         }
         @keyframes marquee {
-            0% {
-                transform: translateX(100%);
-            }
-            100% {
-                transform: translateX(-100%);
-            }
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
         }
         .btn {
             border-radius: 12px !important;
             font-weight: 600;
+            transition: all 0.25s ease;
         }
-        .btn-primary {
-            background: var(--primary-gradient);
-            border: none;
-        }
-        .btn-success {
-            background: var(--success-gradient);
-            border: none;
-        }
-        .form-control,
-        .form-select {
+        .btn-primary { background: var(--primary-gradient); border: none; }
+        .btn-success { background: var(--success-gradient); border: none; }
+        .btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0,0,0,0.15); }
+        .form-control, .form-select {
             border-radius: 12px !important;
             border: 2px solid var(--border-color);
             background: var(--bg-secondary);
             color: var(--text-primary);
             font-family: 'Cairo', sans-serif;
+            transition: all 0.2s;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(108,92,231,0.1);
         }
         .table thead th {
             background: var(--bg-secondary);
             color: var(--text-primary);
             font-weight: 700;
         }
-        .modal-content {
-            border-radius: var(--radius-xl);
-        }
-        .modal-header {
-            background: var(--primary-gradient);
-            color: #fff;
-        }
-        .hidden {
-            display: none !important;
-        }
+        .modal-content { border-radius: var(--radius-xl); }
+        .modal-header { background: var(--primary-gradient); color: #fff; border-radius: var(--radius-xl) var(--radius-xl) 0 0; }
         .empty-state {
-            text-align: center;
-            padding: 30px;
-            background: var(--bg-secondary);
-            border-radius: var(--radius-lg);
-            color: var(--text-muted);
-            border: 2px dashed var(--border-color);
+            text-align: center; padding: 30px;
+            background: var(--bg-secondary); border-radius: var(--radius-lg);
+            color: var(--text-muted); border: 2px dashed var(--border-color);
         }
-        .goals-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 20px;
-        }
+        .goals-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
         .goal-card {
-            background: var(--card-bg);
-            border: 1px solid var(--border-light);
-            border-radius: var(--radius-lg);
-            padding: 20px;
-            transition: all var(--transition-smooth);
-            position: relative;
+            background: var(--card-bg); border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg); padding: 20px; transition: all var(--transition-smooth); position: relative;
         }
-        .goal-card:hover {
-            border-color: var(--accent);
-            box-shadow: var(--shadow-lg);
-            transform: translateY(-2px);
-        }
-        .goal-card.completed {
-            opacity: 0.8;
-            background: var(--success-soft);
-            border-color: var(--success);
-        }
-        .goal-card .goal-check {
-            font-size: 1.8rem;
-            cursor: pointer;
-            color: var(--text-muted);
-        }
-        .goal-card.completed .goal-check {
-            color: var(--success);
-        }
-        .goal-card .goal-title {
-            font-weight: 700;
-            font-size: 1.2rem;
-            margin-bottom: 8px;
-        }
-        .goal-card .goal-desc {
-            color: var(--text-secondary);
-            margin-bottom: 8px;
-        }
-        .goal-card .goal-due {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-        }
-        .goal-actions {
-            position: absolute;
-            top: 12px;
-            left: 12px;
-            display: flex;
-            gap: 4px;
-        }
-        .scroll-btns {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            z-index: 1050;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
+        .goal-card:hover { border-color: var(--accent); box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+        .goal-card.completed { opacity: 0.8; background: var(--success-soft); border-color: var(--success); }
+        .goal-card .goal-check { font-size: 1.8rem; cursor: pointer; color: var(--text-muted); }
+        .goal-card.completed .goal-check { color: var(--success); }
+        .goal-card .goal-title { font-weight: 700; font-size: 1.2rem; margin-bottom: 8px; }
+        .goal-card .goal-desc { color: var(--text-secondary); margin-bottom: 8px; }
+        .goal-card .goal-due { font-size: 0.85rem; color: var(--text-muted); }
+        .goal-actions { position: absolute; top: 12px; left: 12px; display: flex; gap: 4px; }
+        .scroll-btns { position: fixed; bottom: 20px; right: 20px; z-index: 1050; display: flex; flex-direction: column; gap: 8px; }
         .scroll-btn {
-            width: 42px;
-            height: 42px;
-            border-radius: 50%;
-            background: var(--primary-gradient);
-            color: #fff;
-            border: none;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            font-size: 1.2rem;
-            transition: transform 0.2s;
+            width: 42px; height: 42px; border-radius: 50%; background: var(--primary-gradient);
+            color: #fff; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+            display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.2rem; transition: transform 0.2s;
         }
-        .scroll-btn:hover {
-            transform: scale(1.1);
-        }
-        .badge-role {
-            font-size: 0.8rem;
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-weight: 700;
-        }
-        .write-action {
-            transition: all 0.2s ease;
-        }
-        .role-restricted {
-            opacity: 0.5 !important;
-            cursor: not-allowed !important;
-            pointer-events: none !important;
-        }
-        .price-refresh-btn {
-            animation: pulse 2s infinite;
-        }
-        @keyframes pulse {
-            0% {
-                opacity: 1;
-            }
-            50% {
-                opacity: 0.6;
-            }
-            100% {
-                opacity: 1;
-            }
-        }
-        .bg-success-soft {
-            background-color: var(--success-soft);
-            color: var(--success);
-        }
-        .bg-danger-soft {
-            background-color: var(--danger-soft);
-            color: var(--danger);
-        }
-        .bg-warning-soft {
-            background-color: var(--warning-soft);
-            color: var(--warning);
-        }
-        .bg-info-soft {
-            background-color: var(--info-soft);
-            color: var(--info);
-        }
+        .scroll-btn:hover { transform: scale(1.1); }
+        .badge-role { font-size: 0.8rem; padding: 6px 12px; border-radius: 20px; font-weight: 700; }
+        .write-action { transition: all 0.2s ease; }
+        .role-restricted { opacity: 0.5 !important; cursor: not-allowed !important; pointer-events: none !important; }
+        .price-refresh-btn { animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.6; } 100% { opacity: 1; } }
+        .bg-success-soft { background-color: var(--success-soft); color: var(--success); }
+        .bg-danger-soft { background-color: var(--danger-soft); color: var(--danger); }
+        .bg-warning-soft { background-color: var(--warning-soft); color: var(--warning); }
+        .bg-info-soft { background-color: var(--info-soft); color: var(--info); }
+        .bg-overdue-soft { background-color: var(--overdue-soft); color: var(--overdue); }
         #prayerModal .modal-content {
             background: linear-gradient(135deg, #fef9e7 0%, #fdf2d0 100%);
-            border: 3px solid #d4af37;
-            box-shadow: 0 0 40px rgba(212, 175, 55, 0.5);
+            border: 3px solid #d4af37; box-shadow: 0 0 40px rgba(212,175,55,0.5);
         }
         [data-bs-theme="dark"] #prayerModal .modal-content {
             background: linear-gradient(135deg, #2d281c 0%, #3a3324 100%);
             border-color: #d4af37;
         }
-        #prayerModal .modal-header {
-            background: transparent;
-            border-bottom: none;
-            color: #8b6914;
-        }
-        [data-bs-theme="dark"] #prayerModal .modal-header {
-            color: #f0d070;
-        }
-        .prayer-text {
-            font-size: 2.2rem;
-            font-weight: 800;
-            color: #8b6914;
-            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        }
-        [data-bs-theme="dark"] .prayer-text {
-            color: #f0d070;
-            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
-        }
-        .tips-section {
-            display: flex;
-            flex-direction: column;
-            gap: 24px;
-        }
+        #prayerModal .modal-header { background: transparent; border-bottom: none; color: #8b6914; }
+        [data-bs-theme="dark"] #prayerModal .modal-header { color: #f0d070; }
+        .prayer-text { font-size: 2.2rem; font-weight: 800; color: #8b6914; text-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        [data-bs-theme="dark"] .prayer-text { color: #f0d070; text-shadow: 0 2px 6px rgba(0,0,0,0.5); }
+        .tips-section { display: flex; flex-direction: column; gap: 24px; }
         .tips-card {
-            background: var(--bg-secondary);
-            border-radius: var(--radius-lg);
-            padding: 24px 28px;
-            border: 1px solid var(--border-light);
-            transition: all var(--transition-smooth);
-            border-right: 6px solid var(--accent);
+            background: var(--bg-secondary); border-radius: var(--radius-lg); padding: 24px 28px;
+            border: 1px solid var(--border-light); transition: all var(--transition-smooth); border-right: 6px solid var(--accent);
         }
-        .tips-card:hover {
-            border-color: var(--accent);
-            box-shadow: var(--shadow-md);
-        }
-        .tips-card .card-icon {
-            font-size: 2rem;
-            color: var(--accent);
-            margin-left: 12px;
-        }
-        .tips-card h5 {
-            display: flex;
-            align-items: center;
-            font-weight: 700;
-            margin-bottom: 12px;
-        }
-        .tips-card ul {
-            padding-right: 20px;
-            margin-bottom: 0;
-            color: var(--text-secondary);
-        }
-        .tips-card ul li {
-            margin-bottom: 6px;
-            list-style-type: '🔹 ';
-            padding-right: 8px;
-        }
-        .tips-card ul li::marker {
-            color: var(--accent);
-            font-size: 1.1rem;
-        }
-        .diagnostic-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 16px;
-        }
+        .tips-card:hover { border-color: var(--accent); box-shadow: var(--shadow-md); }
+        .tips-card .card-icon { font-size: 2rem; color: var(--accent); margin-left: 12px; }
+        .tips-card h5 { display: flex; align-items: center; font-weight: 700; margin-bottom: 12px; }
+        .tips-card ul { padding-right: 20px; margin-bottom: 0; color: var(--text-secondary); }
+        .tips-card ul li { margin-bottom: 6px; list-style-type: '🔹 '; padding-right: 8px; }
+        .tips-card ul li::marker { color: var(--accent); font-size: 1.1rem; }
+        .diagnostic-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
         .diagnostic-card {
-            background: var(--bg-secondary);
-            border-radius: var(--radius-lg);
-            padding: 20px 18px;
-            border: 1px solid var(--border-light);
-            transition: all var(--transition-smooth);
-            text-align: center;
+            background: var(--bg-secondary); border-radius: var(--radius-lg); padding: 20px 18px;
+            border: 1px solid var(--border-light); transition: all var(--transition-smooth); text-align: center;
         }
-        .diagnostic-card:hover {
-            border-color: var(--accent);
-            box-shadow: var(--shadow-md);
-            transform: translateY(-2px);
-        }
-        .diagnostic-card .diag-icon {
-            font-size: 2.2rem;
-            margin-bottom: 8px;
-        }
-        .diagnostic-card .diag-value {
-            font-size: 1.8rem;
-            font-weight: 800;
-            margin-bottom: 4px;
-        }
-        .diagnostic-card .diag-label {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            font-weight: 600;
-        }
-        .diagnostic-card .diag-sub {
-            font-size: 0.78rem;
-            color: var(--text-muted);
-            margin-top: 4px;
-        }
+        .diagnostic-card:hover { border-color: var(--accent); box-shadow: var(--shadow-md); transform: translateY(-2px); }
+        .diagnostic-card .diag-icon { font-size: 2.2rem; margin-bottom: 8px; }
+        .diagnostic-card .diag-value { font-size: 1.8rem; font-weight: 800; margin-bottom: 4px; }
+        .diagnostic-card .diag-label { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; }
+        .diagnostic-card .diag-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; }
         .diagnostic-alert-row {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 12px 16px;
-            border-radius: var(--radius-lg);
-            margin-top: 12px;
-            font-weight: 600;
-            font-size: 0.95rem;
+            display: flex; align-items: center; gap: 10px; padding: 12px 16px;
+            border-radius: var(--radius-lg); margin-top: 12px; font-weight: 600; font-size: 0.95rem;
         }
-        .contact-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 14px;
-            font-size: 1.05rem;
+        #notificationBadge { font-size: 0.65rem; padding: 0.25em 0.55em; }
+        .entity-group-row {
+            cursor: pointer; transition: all 0.2s ease; border-right: 5px solid var(--accent);
         }
-        .contact-item i {
-            width: 30px;
-            font-size: 1.4rem;
-            color: var(--accent);
+        .entity-group-row:hover { background: var(--accent-soft) !important; }
+        .entity-group-row .group-toggle-icon { transition: transform 0.3s ease; display: inline-block; }
+        .entity-group-row.expanded .group-toggle-icon { transform: rotate(90deg); }
+        .entity-child-row { transition: all 0.3s ease; }
+        .entity-child-row.collapsed { display: none; }
+        .alerts-panel { border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 20px; }
+        .alerts-panel .alert-item {
+            border-right: 5px solid; padding: 14px 18px; margin-bottom: 8px;
+            border-radius: var(--radius-lg); transition: all 0.25s ease; cursor: pointer;
         }
-        .contact-item a {
-            color: var(--text-primary);
-            text-decoration: none;
-            transition: color 0.2s;
+        .alerts-panel .alert-item:hover { transform: translateX(-4px); box-shadow: var(--shadow-md); }
+        .alerts-panel .alert-item.overdue { border-right-color: var(--overdue); background: var(--overdue-soft); }
+        .alerts-panel .alert-item.due-today { border-right-color: var(--danger); background: var(--danger-soft); }
+        .alerts-panel .alert-item.due-soon { border-right-color: var(--warning); background: var(--warning-soft); }
+        .alerts-panel .alert-item.upcoming { border-right-color: var(--info); background: var(--info-soft); }
+        .alerts-summary-bar { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+        .alerts-summary-chip {
+            padding: 8px 16px; border-radius: 50px; font-weight: 700; font-size: 0.85rem;
+            display: flex; align-items: center; gap: 8px; cursor: pointer; transition: all 0.2s;
         }
-        .contact-item a:hover {
-            color: var(--accent);
+        .alerts-summary-chip:hover { transform: scale(1.05); }
+        @keyframes blink-warning { 0%,100%{opacity:1;} 50%{opacity:0.5;} }
+        .blink-alert { animation: blink-warning 1.2s ease-in-out infinite; }
+        .due-table-group-header { background: var(--bg-secondary) !important; font-weight: 800; font-size: 0.95rem; }
+        .due-table-group-header td { padding: 14px 12px !important; border-top: 2px solid var(--accent) !important; }
+        .group-summary-card {
+            background: var(--card-bg); border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg); padding: 16px; margin-bottom: 16px;
+            border-right: 4px solid var(--accent); transition: all var(--transition-smooth);
         }
-        #notificationBadge {
-            font-size: 0.65rem;
-            padding: 0.25em 0.55em;
-        }
+        .group-summary-card:hover { box-shadow: var(--shadow-md); border-color: var(--accent); }
+        .expense-type-badge { font-size: 0.75rem; padding: 4px 10px; border-radius: 20px; }
     </style>
 </head>
 <body>
@@ -484,27 +314,20 @@
             usdToEGP: 48.00,
             goldOunce: 1950.00,
             silverOunce: 25.00,
-            goldPerGram24: 0,
-            goldPerGram21: 0,
-            goldPerGram18: 0,
+            goldPerGram24: 0, goldPerGram21: 0, goldPerGram18: 0,
             silverPerGram: 0,
             lastUpdate: null
         };
+        window.expandedEntities = {};
         window.applyPermissionsUI = function() {
             const isReadonly = window.userRole === 'Viewer';
             document.querySelectorAll('.write-action').forEach(btn => {
-                if (isReadonly) {
-                    btn.classList.add('role-restricted');
-                    btn.setAttribute('disabled', 'true');
-                    btn.setAttribute('title', 'صلاحيتك الحالية مشاهدة فقط');
-                } else {
-                    btn.classList.remove('role-restricted');
-                    btn.removeAttribute('disabled');
-                }
+                if (isReadonly) { btn.classList.add('role-restricted'); btn.setAttribute('disabled','true'); btn.setAttribute('title','صلاحيتك الحالية مشاهدة فقط'); }
+                else { btn.classList.remove('role-restricted'); btn.removeAttribute('disabled'); }
             });
         };
-        window.saveAppDataToCloud = function() { console.warn("Cloud not ready yet."); };
-        window.saveWorkspaceConfigToCloud = function() { console.warn("Cloud not ready yet."); };
+        window.saveAppDataToCloud = function(){ console.warn("Cloud not ready yet."); };
+        window.saveWorkspaceConfigToCloud = function(){ console.warn("Cloud not ready yet."); };
     </script>
 
     <!-- ======================== واجهة المستخدم ======================== -->
@@ -528,7 +351,7 @@
                 <span id="liveDateTime" class="badge py-2 px-3 small d-none d-lg-inline-block" style="background:var(--bg-secondary);color:var(--text-secondary);border-radius:20px;"></span>
                 <button class="btn btn-outline-secondary rounded-circle p-2" onclick="fetchLivePrices()" title="تحديث أسعار الذهب والفضة لحظياً" style="width:40px;height:40px;" id="refreshPriceBtn"><i class="bi bi-arrow-repeat"></i></button>
                 <button class="btn btn-outline-secondary rounded-circle p-2" onclick="window.print()" title="طباعة" style="width:40px;height:40px;"><i class="bi bi-printer-fill"></i></button>
-                <button class="btn btn-outline-secondary rounded-circle p-2 position-relative" id="notificationBtn" onclick="requestNotificationPermission()" style="width:40px;height:40px;"><i class="bi bi-bell-fill"></i><span id="notificationBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="display:none;">0</span></button>
+                <button class="btn btn-outline-secondary rounded-circle p-2 position-relative" id="notificationBtn" onclick="showAlertsPanel()" style="width:40px;height:40px;"><i class="bi bi-bell-fill"></i><span id="notificationBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger blink-alert" style="display:none;">0</span></button>
                 <button class="btn btn-outline-secondary rounded-circle p-2" onclick="showCloudSyncModal()" style="width:40px;height:40px;"><i class="bi bi-cloud-fill"></i></button>
                 <button class="btn btn-outline-secondary rounded-circle p-2" id="darkModeBtn" onclick="toggleTheme()" style="width:40px;height:40px;"><i class="bi bi-moon-fill"></i></button>
             </div>
@@ -553,6 +376,7 @@
         <div class="tab-content">
             <!-- dashboardTab -->
             <div class="tab-pane fade show active" id="dashboardTab" role="tabpanel">
+                <div id="smartAlertsPanel" class="alerts-panel mb-3"></div>
                 <div id="todayAlertBox"></div>
                 <div class="alert alert-success d-flex align-items-center gap-2 mb-3 py-2" style="border-radius:var(--radius-lg);">
                     <i class="bi bi-cloud-check-fill" style="font-size:1.5rem;"></i>
@@ -588,8 +412,8 @@
                 <div class="row g-3 mb-4">
                     <div class="col-12"><div class="p-3 border rounded bg-light-subtle" style="border-radius:var(--radius-lg)!important;background:var(--bg-secondary)!important;"><h6 class="mb-3">📈 تطور صافي الثروة شهرياً</h6><canvas id="netWorthChart" style="max-height:280px;"></canvas></div></div>
                 </div>
-                <h5 class="fw-bold mb-3"><i class="bi bi-card-checklist"></i> التزامات الفترة</h5>
-                <div class="table-responsive"><table class="table table-striped table-hover align-middle" id="dueTable"><thead class="table-dark"><tr><th>النوع</th><th>البيان</th><th>التاريخ</th><th>المبلغ</th><th>الحالة</th></tr></thead><tbody></tbody></table></div>
+                <h5 class="fw-bold mb-3"><i class="bi bi-card-checklist"></i> التزامات الفترة (مجمعة)</h5>
+                <div class="table-responsive"><table class="table table-striped table-hover align-middle" id="dueTable"><thead class="table-dark"><tr><th>الجهة/النوع</th><th>البيان</th><th>التاريخ</th><th>المبلغ</th><th>الحالة</th></tr></thead><tbody></tbody></table></div>
             </div>
 
             <!-- globalStatsTab -->
@@ -605,17 +429,18 @@
 
             <!-- installmentsTab -->
             <div class="tab-pane fade" id="installmentsTab" role="tabpanel">
-                <div class="d-flex justify-content-between align-items-center mb-3"><h4><i class="bi bi-credit-card-2-front"></i> الأقساط</h4><button class="btn btn-success btn-sm write-action" onclick="showFormModal('installment')"><i class="bi bi-plus-circle"></i> إضافة</button></div>
-                <input type="text" id="searchInstallments" class="form-control mb-3" placeholder="🔍 بحث..." oninput="filterTable('installments')">
-                <div class="table-responsive"><table class="table table-bordered table-hover text-center align-middle"><thead class="table-light"><tr><th>الجهة</th><th>المبلغ الكلي</th><th>القسط الشهري</th><th>المسددة</th><th>المتبقي</th><th>نسبة السداد</th><th>القسط القادم</th><th>التحكم</th></tr></thead><tbody id="installmentsTableBody"></tbody></table></div>
+                <div class="d-flex justify-content-between align-items-center mb-3"><h4><i class="bi bi-credit-card-2-front"></i> الأقساط <small class="text-muted fs-6">(مجمع بالجهة)</small></h4><button class="btn btn-success btn-sm write-action" onclick="showFormModal('installment')"><i class="bi bi-plus-circle"></i> إضافة</button></div>
+                <div class="d-flex gap-2 mb-3 flex-wrap"><button class="btn btn-sm btn-outline-primary" onclick="expandAllEntities()"><i class="bi bi-arrows-expand"></i> توسيع الكل</button><button class="btn btn-sm btn-outline-secondary" onclick="collapseAllEntities()"><i class="bi bi-arrows-collapse"></i> طي الكل</button></div>
+                <input type="text" id="searchInstallments" class="form-control mb-3" placeholder="🔍 بحث عن جهة أو قسط..." oninput="filterTable('installments')">
+                <div class="table-responsive"><table class="table table-bordered table-hover text-center align-middle" id="installmentsTable"><thead class="table-light"><tr><th>الجهة</th><th>عدد الأقساط</th><th>المبلغ الكلي</th><th>القسط الشهري</th><th>المسددة</th><th>المتبقي</th><th>نسبة السداد</th><th>القسط القادم</th><th>التحكم</th></tr></thead><tbody id="installmentsTableBody"></tbody></table></div>
                 <div class="alert alert-info mt-3" id="installmentsSummaryCard" style="border-radius:var(--radius-lg);"></div>
             </div>
 
-            <!-- recurringTab -->
+            <!-- المصروفات (معدلة) -->
             <div class="tab-pane fade" id="recurringTab" role="tabpanel">
-                <div class="d-flex justify-content-between align-items-center mb-3"><h4><i class="bi bi-receipt-cutoff"></i> المصروفات الدورية</h4><button class="btn btn-success btn-sm write-action" onclick="showFormModal('recurring')"><i class="bi bi-plus-circle"></i> إضافة</button></div>
+                <div class="d-flex justify-content-between align-items-center mb-3"><h4><i class="bi bi-receipt-cutoff"></i> المصروفات</h4><button class="btn btn-success btn-sm write-action" onclick="showFormModal('recurring')"><i class="bi bi-plus-circle"></i> إضافة مصروف</button></div>
                 <input type="text" id="searchRecurring" class="form-control mb-3" placeholder="🔍 بحث..." oninput="filterTable('recurring')">
-                <div class="table-responsive"><table class="table table-bordered table-hover text-center align-middle"><thead class="table-light"><tr><th>الفئة</th><th>المبلغ</th><th>يوم الاستحقاق</th><th>التاريخ القادم</th><th>التحكم</th></tr></thead><tbody id="recurringTableBody"></tbody></table></div>
+                <div class="table-responsive"><table class="table table-bordered table-hover text-center align-middle"><thead class="table-light"><tr><th>الفئة</th><th>النوع</th><th>المبلغ</th><th>التاريخ / يوم الاستحقاق</th><th>الحالة</th><th>التحكم</th></tr></thead><tbody id="recurringTableBody"></tbody></table></div>
             </div>
 
             <!-- cardsTab -->
@@ -734,15 +559,15 @@
 
     <div class="modal fade" id="prayerModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content text-center p-4"><div class="modal-header border-0 pb-0"><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><i class="bi bi-star-fill" style="font-size:3rem;color:#d4af37;"></i><p class="prayer-text mt-3">اللهم صلِّ وسلم وبارك على نبينا محمد ﷺ</p><p class="text-muted">ذكر الله يطمئن القلوب ويبارك في الأرزاق</p></div><div class="modal-footer border-0 justify-content-center"><button class="btn btn-warning px-4 fw-bold" data-bs-dismiss="modal">اللهم آمين</button></div></div></div></div>
 
-    <div class="modal fade" id="alertsModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h5><i class="bi bi-bell-fill"></i> تنبيهات</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body" id="alertsModalBody"></div></div></div></div>
+    <div class="modal fade" id="alertsModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-lg"><div class="modal-content"><div class="modal-header"><h5><i class="bi bi-bell-fill"></i> مركز التنبيهات</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body" id="alertsModalBody"></div><div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">إغلاق</button></div></div></div></div>
 
-    <div class="modal fade" id="formModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h5 id="formModalTitle">إضافة</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body" id="formModalBody"></div><div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button><button class="btn btn-success" id="formModalSubmitBtn">حفظ</button></div></div></div></div>
+    <div class="modal fade" id="formModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h5 id="formModalTitle">إضافة</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body" id="formModalBody"></div><div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button><button class="btn btn-success" id="formModalSubmitBtn">حفظ</button></div></div></div></div>
 
-    <div class="modal fade" id="customAlertModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-sm"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="customAlertTitle">تنبيه</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body" id="customAlertBody"></div><div class="modal-footer"><button class="btn btn-primary text-white" data-bs-dismiss="modal">حسناً</button></div></div></div></div>
+    <div class="modal fade" id="customAlertModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-sm"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="customAlertTitle">تنبيه</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body" id="customAlertBody"></div><div class="modal-footer"><button class="btn btn-primary text-white" data-bs-dismiss="modal">حسناً</button></div></div></div></div>
 
-    <div class="modal fade" id="customConfirmModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-sm"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="customConfirmTitle">تأكيد</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body" id="customConfirmBody"></div><div class="modal-footer"><button class="btn btn-secondary" id="customConfirmNo">لا</button><button class="btn btn-primary text-white" id="customConfirmYes">نعم</button></div></div></div></div>
+    <div class="modal fade" id="customConfirmModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-sm"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="customConfirmTitle">تأكيد</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body" id="customConfirmBody"></div><div class="modal-footer"><button class="btn btn-secondary" id="customConfirmNo">لا</button><button class="btn btn-primary text-white" id="customConfirmYes">نعم</button></div></div></div></div>
 
-    <div class="modal fade" id="customPromptModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-sm"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="customPromptTitle">إدخال</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><p id="customPromptMessage"></p><input type="text" id="customPromptInput" class="form-control"></div><div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button><button class="btn btn-primary text-white" id="customPromptOk">موافق</button></div></div></div></div>
+    <div class="modal fade" id="customPromptModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-sm"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="customPromptTitle">إدخال</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body"><p id="customPromptMessage"></p><input type="text" id="customPromptInput" class="form-control"></div><div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button><button class="btn btn-primary text-white" id="customPromptOk">موافق</button></div></div></div></div>
 
     <!-- ==================== FIREBASE & CORE ==================== -->
     <script type="module">
@@ -770,20 +595,17 @@
         async function runCloudAuth() {
             try {
                 if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    try { await signInWithCustomToken(auth, __initial_auth_token); } catch (e) { await signInAnonymously(
-                        auth); }
+                    try { await signInWithCustomToken(auth, __initial_auth_token); } catch(e) { await signInAnonymously(auth); }
                 } else { await signInAnonymously(auth); }
-            } catch (err) {
+            } catch(err) {
                 console.error("Firebase connection error:", err);
-                try { await signInAnonymously(auth); } catch (e) { setOfflineUI(); }
+                try { await signInAnonymously(auth); } catch(e) { setOfflineUI(); }
             }
         }
 
         function setOfflineUI() {
-            document.getElementById('userConnectionStatus').innerHTML =
-                `<span class="badge bg-danger-soft text-danger p-2"><i class="bi bi-cloud-slash-fill"></i> غير متصل</span>`;
-            document.getElementById('syncIndicator').innerHTML =
-            `<i class="bi bi-exclamation-triangle-fill"></i> حفظ محلي`;
+            document.getElementById('userConnectionStatus').innerHTML = `<span class="badge bg-danger-soft text-danger p-2"><i class="bi bi-cloud-slash-fill"></i> غير متصل</span>`;
+            document.getElementById('syncIndicator').innerHTML = `<i class="bi bi-exclamation-triangle-fill"></i> حفظ محلي`;
             window.userRole = 'Owner';
             window.applyPermissionsUI();
         }
@@ -832,6 +654,7 @@
                 window.calculateGlobalOverview();
                 window.loadMemoData();
                 window.updateNotificationBadge();
+                window.renderSmartAlertsPanel();
             }, (error) => console.error("Cloud read error:", error));
         }
 
@@ -849,13 +672,7 @@
                         maxDti: parseInt(data.maxDti) || 40
                     };
                 } else {
-                    window.workspaceMeta = {
-                        name: "Egyup Cloud System",
-                        currency: "ج",
-                        alertDays: 3,
-                        emergencyMonths: 6,
-                        maxDti: 40
-                    };
+                    window.workspaceMeta = { name: "Egyup Cloud System", currency: "ج", alertDays: 3, emergencyMonths: 6, maxDti: 40 };
                     saveWorkspaceConfigToCloud(workspaceId);
                 }
                 document.getElementById('workspaceTitleDisplay').textContent = window.workspaceMeta.name;
@@ -866,79 +683,36 @@
                 document.getElementById('set_max_dti').value = window.workspaceMeta.maxDti;
                 window.calculateFinanceReport();
                 window.calculateGlobalOverview();
+                window.renderSmartAlertsPanel();
             }, (error) => console.error("Config read error:", error));
         }
 
         async function migrateOldDataToCloud(workspaceId) {
             let oldDataRaw = localStorage.getItem('egyup_raw_data_v2');
-            if (oldDataRaw) {
-                try {
-                    let oldData = JSON.parse(oldDataRaw);
-                    if (validateImportData(oldData)) {
-                        window.appData = oldData;
-                        await saveAppDataToCloud(workspaceId);
-                        return;
-                    }
-                } catch (e) {}
-            }
+            if (oldDataRaw) { try { let oldData = JSON.parse(oldDataRaw); if (validateImportData(oldData)) { window.appData = oldData; await saveAppDataToCloud(workspaceId); return; } } catch(e) {} }
             await saveAppDataToCloud(workspaceId);
         }
 
         async function saveAppDataToCloud(optionalWorkspaceId = null) {
             if (window.userRole === 'Viewer') return;
-            const workspaceId = optionalWorkspaceId || localStorage.getItem('egyup_custom_user_id') || (currentUser ?
-                currentUser.uid : null);
+            const workspaceId = optionalWorkspaceId || localStorage.getItem('egyup_custom_user_id') || (currentUser ? currentUser.uid : null);
             if (!workspaceId) return;
             const syncIndicator = document.getElementById('syncIndicator');
-            if (syncIndicator) {
-                syncIndicator.innerHTML =
-                    '<span class="spinner-border spinner-border-sm me-1" role="status"></span> رفع...';
-                syncIndicator.className =
-                'badge bg-body-secondary py-2 px-3 small text-warning fw-bold';
-            }
+            if (syncIndicator) { syncIndicator.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status"></span> رفع...'; syncIndicator.className = 'badge bg-body-secondary py-2 px-3 small text-warning fw-bold'; }
             const docRef = doc(db, 'artifacts', APP_ID, 'users', workspaceId, 'financials', 'state');
             try {
-                await setDoc(docRef, {
-                    installments: window.appData.installments,
-                    recurring: window.appData.recurring,
-                    cards: window.appData.cards,
-                    income: window.appData.income,
-                    savings: window.appData.savings,
-                    scheduledDebts: window.appData.scheduledDebts,
-                    goals: window.appData.goals,
-                    memo: window.appData.memo
-                });
-                if (syncIndicator) {
-                    syncIndicator.innerHTML = '<i class="bi bi-cloud-arrow-up-fill"></i> تمت المزامنة';
-                    syncIndicator.className =
-                        'badge bg-body-secondary py-2 px-3 small text-success fw-bold';
-                }
+                await setDoc(docRef, { installments: window.appData.installments, recurring: window.appData.recurring, cards: window.appData.cards, income: window.appData.income, savings: window.appData.savings, scheduledDebts: window.appData.scheduledDebts, goals: window.appData.goals, memo: window.appData.memo });
+                if (syncIndicator) { syncIndicator.innerHTML = '<i class="bi bi-cloud-arrow-up-fill"></i> تمت المزامنة'; syncIndicator.className = 'badge bg-body-secondary py-2 px-3 small text-success fw-bold'; }
                 localStorage.setItem('egyup_raw_data_v2', JSON.stringify(window.appData));
-            } catch (e) {
-                console.error("Save error:", e);
-                if (syncIndicator) {
-                    syncIndicator.innerHTML = '<i class="bi bi-cloud-slash-fill"></i> فشل';
-                    syncIndicator.className =
-                    'badge bg-body-secondary py-2 px-3 small text-danger fw-bold';
-                }
-            }
+            } catch(e) { console.error("Save error:", e); if (syncIndicator) { syncIndicator.innerHTML = '<i class="bi bi-cloud-slash-fill"></i> فشل'; syncIndicator.className = 'badge bg-body-secondary py-2 px-3 small text-danger fw-bold'; } }
         }
 
         async function saveWorkspaceConfigToCloud(optionalWorkspaceId = null) {
             if (window.userRole !== 'Owner') return;
-            const workspaceId = optionalWorkspaceId || localStorage.getItem('egyup_custom_user_id') || (currentUser ?
-                currentUser.uid : null);
+            const workspaceId = optionalWorkspaceId || localStorage.getItem('egyup_custom_user_id') || (currentUser ? currentUser.uid : null);
             if (!workspaceId) return;
             const configRef = doc(db, 'artifacts', APP_ID, 'users', workspaceId, 'config', 'workspace');
-            try {
-                await setDoc(configRef, {
-                    name: window.workspaceMeta.name,
-                    currency: window.workspaceMeta.currency,
-                    alertDays: window.workspaceMeta.alertDays,
-                    emergencyMonths: window.workspaceMeta.emergencyMonths,
-                    maxDti: window.workspaceMeta.maxDti
-                });
-            } catch (e) { console.error("Config save error:", e); }
+            try { await setDoc(configRef, { name: window.workspaceMeta.name, currency: window.workspaceMeta.currency, alertDays: window.workspaceMeta.alertDays, emergencyMonths: window.workspaceMeta.emergencyMonths, maxDti: window.workspaceMeta.maxDti }); } catch(e) { console.error("Config save error:", e); }
         }
 
         window.saveAppDataToCloud = saveAppDataToCloud;
@@ -946,10 +720,9 @@
         window.runCloudAuth = runCloudAuth;
         runCloudAuth();
     </script>
-
-    <!-- ==================== الباقي من السكريبتات (الوظائف الكاملة) ==================== -->
+         <!-- ==================== الجزء الثاني المُعدّل: JavaScript مع إصلاح عرض المصروفات الدورية في أي شهر ==================== -->
     <script>
-        // ======== دوال التنبيهات ========
+        // ======== دوال التنبيهات الأساسية ========
         window.showCustomAlert = function(message, title = "تنبيه") {
             const modalEl = document.getElementById('customAlertModal');
             if (!modalEl) { alert(message); return; }
@@ -963,339 +736,600 @@
             document.getElementById('customConfirmTitle').textContent = title;
             document.getElementById('customConfirmBody').innerHTML = message;
             const modal = new bootstrap.Modal(modalEl);
-            document.getElementById('customConfirmYes').onclick = () => { modal.hide();
-                callback(); };
+            document.getElementById('customConfirmYes').onclick = () => { modal.hide(); callback(); };
             document.getElementById('customConfirmNo').onclick = () => modal.hide();
             modal.show();
         };
         window.showCustomPrompt = function(message, defaultValue, callback, title = "إدخال") {
             const modalEl = document.getElementById('customPromptModal');
-            if (!modalEl) { let val = prompt(message, defaultValue);
-                callback(val); return; }
+            if (!modalEl) { let val = prompt(message, defaultValue); callback(val); return; }
             document.getElementById('customPromptTitle').textContent = title;
             document.getElementById('customPromptMessage').innerHTML = message;
             document.getElementById('customPromptInput').value = defaultValue || '';
             const modal = new bootstrap.Modal(modalEl);
-            document.getElementById('customPromptOk').onclick = () => { modal.hide();
-                callback(document.getElementById('customPromptInput').value); };
+            document.getElementById('customPromptOk').onclick = () => { modal.hide(); callback(document.getElementById('customPromptInput').value); };
             modal.show();
         };
 
-        // ======== دوال مساعدة ========
+        // ======== دوال مساعدة عامة ========
         function getCurrency() { return window.workspaceMeta ? window.workspaceMeta.currency : "ج"; }
-
         function backupDataLocally() {
             localStorage.setItem('egyup_raw_data_v2', JSON.stringify(window.appData));
             if (window.saveAppDataToCloud) window.saveAppDataToCloud();
         }
-
         function convertToLocalDate(d) { return d ? new Date(d).toLocaleDateString('ar-EG') : ''; }
-
         function calculateCreditCardDueDate(pd) {
-            let d = new Date(pd);
-            let m = d.getMonth() + 1;
-            let y = d.getFullYear();
-            if (m > 11) { m = 0;
-                y++; }
-            return new Date(y, m, 25);
+            let d = new Date(pd); let m = d.getMonth() + 1; let y = d.getFullYear();
+            if (m > 11) { m = 0; y++; } return new Date(y, m, 25);
         }
-
         function calculateDaysLeft(td) {
-            let t = new Date();
-            t.setHours(0, 0, 0, 0);
-            td.setHours(0, 0, 0, 0);
+            let t = new Date(); t.setHours(0,0,0,0); td.setHours(0,0,0,0);
             return Math.ceil((td - t) / 86400000);
         }
-
         function getNextDateForSpecificDay(day) {
-            let t = new Date();
-            let y = t.getFullYear(),
-                m = t.getMonth();
-            let max = new Date(y, m + 1, 0).getDate();
-            let targetDay = Math.min(day, max);
+            let t = new Date(); let y = t.getFullYear(), m = t.getMonth();
+            let max = new Date(y, m+1, 0).getDate(); let targetDay = Math.min(day, max);
             let target = new Date(y, m, targetDay);
             if (t.getDate() > targetDay) {
-                let nmax = new Date(y, m + 2, 0).getDate();
-                target = new Date(y, m + 1, Math.min(day, nmax));
+                let nmax = new Date(y, m+2, 0).getDate(); target = new Date(y, m+1, Math.min(day, nmax));
             }
             return target;
         }
-
-        function addMonthsToDateStr(ds, mo) {
-            let d = new Date(ds);
-            d.setMonth(d.getMonth() + mo);
-            return d.toISOString().split('T')[0];
-        }
-
+        function addMonthsToDateStr(ds, mo) { let d = new Date(ds); d.setMonth(d.getMonth() + mo); return d.toISOString().split('T')[0]; }
         function getAssetFinancialValue(item) {
             if (item.assetType === 'gold' || item.assetType === 'silver') {
-                return (parseFloat(item.currentAmount) || 0) * (parseFloat(item.currentPricePerGram) || 0);
+                return (parseFloat(item.currentAmount)||0) * (parseFloat(item.currentPricePerGram)||0);
             }
-            return parseFloat(item.currentAmount) || 0;
+            return parseFloat(item.currentAmount)||0;
         }
-
         function validateImportData(data) {
-            return data && typeof data === 'object' &&
-                Array.isArray(data.installments) && Array.isArray(data.recurring) &&
-                Array.isArray(data.cards) && Array.isArray(data.income) && Array.isArray(data.savings) &&
-                Array.isArray(data.scheduledDebts) && Array.isArray(data.goals);
+            return data && typeof data === 'object' && Array.isArray(data.installments) && Array.isArray(data.recurring) && Array.isArray(data.cards) && Array.isArray(data.income) && Array.isArray(data.savings) && Array.isArray(data.scheduledDebts) && Array.isArray(data.goals);
         }
 
-        // ======== أسعار الذهب والفضة ========
-        function recalcLivePriceDerivatives() {
-            const ounceToGram = 31.1035;
-            const goldPerGramUSD = window.livePrices.goldOunce / ounceToGram;
-            const silverPerGramUSD = window.livePrices.silverOunce / ounceToGram;
-            window.livePrices.goldPerGram24 = goldPerGramUSD * window.livePrices.usdToEGP;
-            window.livePrices.goldPerGram21 = window.livePrices.goldPerGram24 * (21 / 24);
-            window.livePrices.goldPerGram18 = window.livePrices.goldPerGram24 * (18 / 24);
-            window.livePrices.silverPerGram = silverPerGramUSD * window.livePrices.usdToEGP;
+        // ======== تجميع الأقساط حسب الجهة ========
+        function groupInstallmentsByEntity() {
+            const groups = {};
+            window.appData.installments.forEach((item, idx) => {
+                const entity = item.entity || 'غير محدد';
+                if (!groups[entity]) groups[entity] = [];
+                groups[entity].push({ ...item, originalIndex: idx });
+            });
+            return groups;
         }
 
-        function refreshPriceDisplays() {
-            document.getElementById('display_gold_24').textContent = window.livePrices.goldPerGram24.toFixed(2);
-            document.getElementById('display_gold_21').textContent = window.livePrices.goldPerGram21.toFixed(2);
-            document.getElementById('display_gold_18').textContent = window.livePrices.goldPerGram18.toFixed(2);
-            document.getElementById('display_silver').textContent = window.livePrices.silverPerGram.toFixed(2);
-            document.getElementById('lastPriceUpdateInfo').textContent =
-                `آخر تحديث: ${window.livePrices.lastUpdate ? window.livePrices.lastUpdate.toLocaleString('ar-EG') : 'غير محدد'}`;
-            document.getElementById('manual_usd_rate').value = window.livePrices.usdToEGP.toFixed(2);
-            document.getElementById('manual_gold_ounce').value = window.livePrices.goldOunce.toFixed(2);
-            document.getElementById('manual_silver_ounce').value = window.livePrices.silverOunce.toFixed(2);
-        }
+        function getGroupedInstallmentSummary(groupItems) {
+            let totalAmount = 0, totalPaidCount = 0, totalCountSum = 0, totalPaidAmount = 0;
+            let totalMonthly = 0, totalRemaining = 0;
+            let nextDueDate = null;
+            const now = new Date();
 
-        function autoUpdateAllAssetPrices() {
-            let changed = false;
-            window.appData.savings.forEach((item) => {
-                if (item.assetType === 'gold') {
-                    let karat = parseInt(item.karat) || 24;
-                    let pricePerGram = window.livePrices.goldPerGram24;
-                    if (karat === 21) pricePerGram = window.livePrices.goldPerGram21;
-                    else if (karat === 18) pricePerGram = window.livePrices.goldPerGram18;
-                    else pricePerGram = window.livePrices.goldPerGram24 * (karat / 24);
-                    if (Math.abs((parseFloat(item.currentPricePerGram) || 0) - pricePerGram) > 0.001) {
-                        item.currentPricePerGram = pricePerGram;
-                        changed = true;
-                    }
-                } else if (item.assetType === 'silver') {
-                    if (Math.abs((parseFloat(item.currentPricePerGram) || 0) - window.livePrices.silverPerGram) > 0.001) {
-                        item.currentPricePerGram = window.livePrices.silverPerGram;
-                        changed = true;
-                    }
+            groupItems.forEach(item => {
+                const ta = parseFloat(item.totalAmount) || 0;
+                const mo = parseFloat(item.monthlyAmount) || 0;
+                const tc = parseInt(item.totalCount) || 0;
+                const pc = parseInt(item.paidCount) || 0;
+                totalAmount += ta;
+                totalPaidCount += pc;
+                totalCountSum += tc;
+                totalPaidAmount += mo * pc;
+                totalMonthly += (pc < tc) ? mo : 0;
+                totalRemaining += Math.max(0, ta - (mo * pc));
+
+                for (let i = pc; i < tc; i++) {
+                    const due = new Date(addMonthsToDateStr(item.startDate, i));
+                    if (!nextDueDate || due < nextDueDate) nextDueDate = due;
                 }
             });
-            if (changed) {
-                backupDataLocally();
-                window.renderAllModulesTables();
-                window.calculateFinanceReport();
-                window.calculateGlobalOverview();
+
+            const progress = totalAmount > 0 ? Math.round((totalPaidAmount / totalAmount) * 100) : 100;
+            const isComplete = totalPaidCount >= totalCountSum;
+            return {
+                totalAmount, totalPaidCount, totalCountSum, totalPaidAmount,
+                totalMonthly, totalRemaining, progress, isComplete, nextDueDate
+            };
+        }
+
+        // ======== عرض جدول الأقساط المجمع ========
+        function renderInstallmentsTable() {
+            const tbody = document.getElementById('installmentsTableBody');
+            const summaryCard = document.getElementById('installmentsSummaryCard');
+            if (!tbody) return;
+
+            tbody.innerHTML = '';
+            let grandTotalRem = 0, grandTotalPaid = 0;
+
+            if (window.appData.installments.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9"><div class="empty-state"><i class="bi bi-credit-card-2-front"></i><p>لا توجد أقساط</p><button class="btn btn-sm btn-success write-action" onclick="showFormModal('installment')"><i class="bi bi-plus-circle"></i> إضافة</button></div></td></tr>`;
+                if (summaryCard) summaryCard.innerHTML = '';
+                return;
+            }
+
+            const groups = groupInstallmentsByEntity();
+            const entityNames = Object.keys(groups).sort();
+
+            entityNames.forEach(entity => {
+                const items = groups[entity];
+                const summary = getGroupedInstallmentSummary(items);
+                grandTotalRem += summary.totalRemaining;
+                grandTotalPaid += summary.totalPaidAmount;
+
+                const isExpanded = window.expandedEntities[entity] !== false;
+                const rowClass = isExpanded ? 'expanded' : '';
+                const iconRotate = isExpanded ? 'transform: rotate(90deg);' : '';
+
+                // صف رئيسي للمجموعة
+                let groupRow = `
+                <tr class="entity-group-row ${rowClass}" data-entity="${entity}" onclick="toggleEntityGroup('${entity}')" style="cursor:pointer; background:var(--bg-secondary);">
+                    <td>
+                        <i class="bi bi-chevron-left group-toggle-icon me-2" style="transition: transform 0.3s; display:inline-block; ${iconRotate}"></i>
+                        <b>${entity}</b>
+                        <span class="badge bg-info ms-2">${items.length} أقساط</span>
+                        ${summary.isComplete ? '<span class="badge bg-success ms-1">✅ مكتمل</span>' : ''}
+                    </td>
+                    <td>${summary.totalCountSum}</td>
+                    <td class="fw-bold">${summary.totalAmount.toLocaleString()} ${getCurrency()}</td>
+                    <td class="text-primary fw-bold">${summary.totalMonthly.toLocaleString()} ${getCurrency()}</td>
+                    <td><span class="badge bg-dark">${summary.totalPaidCount}/${summary.totalCountSum}</span></td>
+                    <td class="text-danger fw-bold">${summary.totalRemaining.toLocaleString()} ${getCurrency()}</td>
+                    <td>
+                        <div class="progress" style="height:8px;"><div class="progress-bar bg-success" style="width:${summary.progress}%"></div></div>
+                        <small>${summary.progress}%</small>
+                    </td>
+                    <td><span class="badge ${summary.nextDueDate ? 'bg-warning text-dark' : 'bg-success'}">${summary.nextDueDate ? convertToLocalDate(summary.nextDueDate) : '✅ مكتمل'}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-success px-2 py-0 write-action" onclick="event.stopPropagation(); incrementFirstUnpaid('${entity}')" title="سداد القسط القادم">+1</button>
+                        <button class="btn btn-sm btn-outline-primary px-2 py-0 write-action" onclick="event.stopPropagation(); showFormModal('installment')"><i class="bi bi-plus"></i></button>
+                    </td>
+                </tr>`;
+
+                tbody.innerHTML += groupRow;
+
+                // صفوف فرعية (الأقساط الفردية)
+                items.forEach((item, idx) => {
+                    const paid = parseInt(item.paidCount) || 0;
+                    const total = parseInt(item.totalCount) || 0;
+                    const monthly = parseFloat(item.monthlyAmount) || 0;
+                    const totalAmt = parseFloat(item.totalAmount) || 0;
+                    const rem = Math.max(0, totalAmt - (monthly * paid));
+                    const next = paid < total ? addMonthsToDateStr(item.startDate, paid) : 'مكتمل';
+                    const prog = total > 0 ? Math.round((paid / total) * 100) : 0;
+
+                    let childRow = `
+                    <tr class="entity-child-row ${isExpanded ? '' : 'collapsed'}" data-parent="${entity}" style="font-size:0.9rem;">
+                        <td class="text-muted ps-4">↳ قسط ${idx + 1}</td>
+                        <td>-</td>
+                        <td>${totalAmt.toLocaleString()} ${getCurrency()}</td>
+                        <td>${monthly.toLocaleString()} ${getCurrency()}</td>
+                        <td>${paid}/${total}</td>
+                        <td class="text-danger">${rem.toLocaleString()} ${getCurrency()}</td>
+                        <td><div class="progress" style="height:6px;"><div class="progress-bar bg-info" style="width:${prog}%"></div></div></td>
+                        <td>${next === 'مكتمل' ? '✅' : convertToLocalDate(next)}</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-success px-2 py-0 write-action" onclick="incrementInstallment(${item.originalIndex})">+1</button>
+                            <button class="btn btn-sm btn-outline-warning write-action" onclick="editModuleItem('installment',${item.originalIndex})"><i class="bi bi-pencil"></i></button>
+                            <button class="btn btn-sm btn-outline-danger write-action" onclick="deleteModuleItem('installment',${item.originalIndex})"><i class="bi bi-trash"></i></button>
+                        </td>
+                    </tr>`;
+                    tbody.innerHTML += childRow;
+                });
+            });
+
+            if (summaryCard) {
+                summaryCard.innerHTML = `💡 إجمالي المسدد: <b>${grandTotalPaid.toLocaleString()} ${getCurrency()}</b> | المتبقي: <b class="text-danger">${grandTotalRem.toLocaleString()} ${getCurrency()}</b> | عدد الجهات: <b>${entityNames.length}</b>`;
+            }
+
+            window.applyPermissionsUI();
+        }
+
+        window.renderInstallmentsTable = renderInstallmentsTable;
+
+        function toggleEntityGroup(entity) {
+            window.expandedEntities[entity] = window.expandedEntities[entity] === false ? true : false;
+            const groupRow = document.querySelector(`tr.entity-group-row[data-entity="${entity}"]`);
+            const childRows = document.querySelectorAll(`tr.entity-child-row[data-parent="${entity}"]`);
+            const icon = groupRow ? groupRow.querySelector('.group-toggle-icon') : null;
+
+            if (window.expandedEntities[entity]) {
+                childRows.forEach(r => r.classList.remove('collapsed'));
+                if (groupRow) groupRow.classList.add('expanded');
+                if (icon) icon.style.transform = 'rotate(90deg)';
+            } else {
+                childRows.forEach(r => r.classList.add('collapsed'));
+                if (groupRow) groupRow.classList.remove('expanded');
+                if (icon) icon.style.transform = 'rotate(0deg)';
             }
         }
+        window.toggleEntityGroup = toggleEntityGroup;
 
-        async function fetchLivePrices() {
-            const btn = document.getElementById('refreshPriceBtn');
-            if (btn) btn.disabled = true;
-            try {
-                let usdRate = parseFloat(document.getElementById('manual_usd_rate').value) || 48.00;
-                let goldOunce = parseFloat(document.getElementById('manual_gold_ounce').value) || 1950.00;
-                let silverOunce = parseFloat(document.getElementById('manual_silver_ounce').value) || 25.00;
-
-                try {
-                    const res = await fetch('https://api.exchangerate-api.com/v4/latest/USD');
-                    if (res.ok) { const data = await res.json(); if (data.rates && data.rates.EGP) usdRate = data.rates
-                        .EGP; }
-                } catch (e) {}
-                try {
-                    const res = await fetch('https://api.gold-api.com/price/XAU');
-                    if (res.ok) { const data = await res.json(); if (data.price) goldOunce = data.price; }
-                } catch (e) {}
-                try {
-                    const res = await fetch('https://api.gold-api.com/price/XAG');
-                    if (res.ok) { const data = await res.json(); if (data.price) silverOunce = data.price; }
-                } catch (e) {}
-
-                window.livePrices.usdToEGP = usdRate;
-                window.livePrices.goldOunce = goldOunce;
-                window.livePrices.silverOunce = silverOunce;
-                recalcLivePriceDerivatives();
-                window.livePrices.lastUpdate = new Date();
-                refreshPriceDisplays();
-                localStorage.setItem('egyup_live_prices', JSON.stringify(window.livePrices));
-                autoUpdateAllAssetPrices();
-                showCustomAlert('✅ تم تحديث الأسعار بنجاح وتحديث الأصول تلقائياً!', 'تحديث');
-            } catch (err) {
-                console.error(err);
-                showCustomAlert('⚠️ حدث خطأ، تم استخدام القيم اليدوية.', 'خطأ');
-            } finally {
-                if (btn) btn.disabled = false;
-            }
-        }
-        window.fetchLivePrices = fetchLivePrices;
-
-        function updateManualRate() {
-            window.livePrices.usdToEGP = parseFloat(document.getElementById('manual_usd_rate').value) || 48.00;
-            window.livePrices.goldOunce = parseFloat(document.getElementById('manual_gold_ounce').value) || 1950.00;
-            window.livePrices.silverOunce = parseFloat(document.getElementById('manual_silver_ounce').value) || 25.00;
-            recalcLivePriceDerivatives();
-            window.livePrices.lastUpdate = new Date();
-            refreshPriceDisplays();
-            localStorage.setItem('egyup_live_prices', JSON.stringify(window.livePrices));
-            autoUpdateAllAssetPrices();
-        }
-        window.updateManualRate = updateManualRate;
-
-        function getLivePriceForGold(karat) {
-            const k = parseInt(karat) || 24;
-            if (k === 24) return window.livePrices.goldPerGram24;
-            if (k === 21) return window.livePrices.goldPerGram21;
-            if (k === 18) return window.livePrices.goldPerGram18;
-            return window.livePrices.goldPerGram24 * (k / 24);
-        }
-
-        // ======== إدارة الحساب السحابي ========
-        function copyMyCloudId() {
-            const field = document.getElementById('myCloudIdField');
-            if (field) {
-                field.select();
-                field.setSelectionRange(0, 99999);
-                document.execCommand('copy');
-                showCustomAlert('✅ تم نسخ الكود!', 'نسخ');
-            }
-        }
-        window.copyMyCloudId = copyMyCloudId;
-
-        function connectToCustomCloudId() {
-            const input = document.getElementById('targetCloudIdInput');
-            if (!input) return;
-            const targetId = input.value.trim();
-            if (!targetId) { showCustomAlert('⚠️ أدخل كود صحيح.', 'خطأ'); return; }
-            showCustomConfirm(`ربط الحساب بـ (${targetId})؟`, () => {
-                localStorage.setItem('egyup_custom_user_id', targetId);
-                showCustomAlert('✅ سيتم إعادة التحميل.', 'ربط');
-                setTimeout(() => window.location.reload(), 1500);
+        function expandAllEntities() {
+            const groups = groupInstallmentsByEntity();
+            Object.keys(groups).forEach(entity => {
+                window.expandedEntities[entity] = true;
+                const groupRow = document.querySelector(`tr.entity-group-row[data-entity="${entity}"]`);
+                const childRows = document.querySelectorAll(`tr.entity-child-row[data-parent="${entity}"]`);
+                const icon = groupRow ? groupRow.querySelector('.group-toggle-icon') : null;
+                childRows.forEach(r => r.classList.remove('collapsed'));
+                if (groupRow) groupRow.classList.add('expanded');
+                if (icon) icon.style.transform = 'rotate(90deg)';
             });
         }
-        window.connectToCustomCloudId = connectToCustomCloudId;
+        window.expandAllEntities = expandAllEntities;
 
-        function showCloudSyncModal() {
-            const modalEl = document.getElementById('cloudModal');
-            if (modalEl) new bootstrap.Modal(modalEl).show();
+        function collapseAllEntities() {
+            const groups = groupInstallmentsByEntity();
+            Object.keys(groups).forEach(entity => {
+                window.expandedEntities[entity] = false;
+                const groupRow = document.querySelector(`tr.entity-group-row[data-entity="${entity}"]`);
+                const childRows = document.querySelectorAll(`tr.entity-child-row[data-parent="${entity}"]`);
+                const icon = groupRow ? groupRow.querySelector('.group-toggle-icon') : null;
+                childRows.forEach(r => r.classList.add('collapsed'));
+                if (groupRow) groupRow.classList.remove('expanded');
+                if (icon) icon.style.transform = 'rotate(0deg)';
+            });
         }
-        window.showCloudSyncModal = showCloudSyncModal;
+        window.collapseAllEntities = collapseAllEntities;
 
-        // ======== تحديث الإعدادات ========
-        function updateWorkspaceMeta() {
-            if (window.userRole !== 'Owner') { showCustomAlert('فقط المالك.', 'صلاحية'); return; }
-            window.workspaceMeta.name = document.getElementById('set_workspace_name').value.trim() || "Egyup Cloud System";
-            window.workspaceMeta.currency = document.getElementById('set_currency_symbol').value.trim() || "ج";
-            window.workspaceMeta.alertDays = parseInt(document.getElementById('set_alert_days').value) || 3;
-            window.workspaceMeta.emergencyMonths = parseInt(document.getElementById('set_emergency_months').value) || 6;
-            window.workspaceMeta.maxDti = parseInt(document.getElementById('set_max_dti').value) || 40;
-            document.getElementById('workspaceTitleDisplay').textContent = window.workspaceMeta.name;
-            if (window.saveWorkspaceConfigToCloud) window.saveWorkspaceConfigToCloud();
-            calculateFinanceReport();
-            calculateGlobalOverview();
+        function incrementFirstUnpaid(entity) {
+            if (window.userRole === 'Viewer') { showCustomAlert('صلاحية قراءة فقط.', 'خطأ'); return; }
+            const groups = groupInstallmentsByEntity();
+            const items = groups[entity] || [];
+            const now = new Date();
+            let earliestItem = null;
+            let earliestDue = null;
+
+            items.forEach(item => {
+                const pc = parseInt(item.paidCount) || 0;
+                const tc = parseInt(item.totalCount) || 0;
+                for (let i = pc; i < tc; i++) {
+                    const due = new Date(addMonthsToDateStr(item.startDate, i));
+                    if (!earliestDue || due < earliestDue) {
+                        earliestDue = due;
+                        earliestItem = item;
+                    }
+                    break;
+                }
+            });
+
+            if (earliestItem && (parseInt(earliestItem.paidCount) || 0) < (parseInt(earliestItem.totalCount) || 0)) {
+                earliestItem.paidCount = (parseInt(earliestItem.paidCount) || 0) + 1;
+                backupDataLocally();
+                renderAllModulesTables();
+                calculateFinanceReport();
+                calculateGlobalOverview();
+                renderSmartAlertsPanel();
+                showCustomAlert('✅ تم تسجيل سداد القسط القادم.', 'نجاح');
+            } else {
+                showCustomAlert('جميع أقساط هذه الجهة مكتملة.', 'تنبيه');
+            }
         }
-        window.updateWorkspaceMeta = updateWorkspaceMeta;
+        window.incrementFirstUnpaid = incrementFirstUnpaid;
 
-        // ======== عرض الجداول ========
-        function renderAllModulesTables() {
+        // ======== نظام التنبيهات الذكي ========
+        function collectAllDueItems() {
+            const now = new Date();
+            now.setHours(0, 0, 0, 0);
+            const today = now.getTime();
+            const alertDaysLimit = window.workspaceMeta.alertDays || 3;
+            const allItems = { overdue: [], dueToday: [], dueSoon: [], upcoming: [] };
+
             // الأقساط
-            let ib = document.getElementById('installmentsTableBody');
-            if (ib) {
-                ib.innerHTML = '';
-                let totalRem = 0,
-                    totalPaid = 0;
-                if (window.appData.installments.length === 0) {
-                    ib.innerHTML =
-                        `<tr><td colspan="8"><div class="empty-state"><i class="bi bi-credit-card-2-front"></i><p>لا توجد أقساط</p><button class="btn btn-sm btn-success write-action" onclick="showFormModal('installment')"><i class="bi bi-plus-circle"></i> إضافة</button></div></td></tr>`;
+            window.appData.installments.forEach(item => {
+                const total = parseInt(item.totalCount) || 0;
+                const paid = parseInt(item.paidCount) || 0;
+                const monthly = parseFloat(item.monthlyAmount) || 0;
+                for (let i = paid; i < total; i++) {
+                    const due = new Date(addMonthsToDateStr(item.startDate, i));
+                    due.setHours(0, 0, 0, 0);
+                    const diff = Math.ceil((due.getTime() - today) / 86400000);
+                    const obj = { type: 'قسط', entity: item.entity, description: `${item.entity} (${i+1}/${total})`, amount: monthly, dueDate: due, daysLeft: diff };
+                    if (diff < 0) allItems.overdue.push(obj);
+                    else if (diff === 0) allItems.dueToday.push(obj);
+                    else if (diff <= alertDaysLimit) allItems.dueSoon.push(obj);
+                    else if (diff <= 14) allItems.upcoming.push(obj);
+                }
+            });
+
+            // البطاقات
+            window.appData.cards.forEach(item => {
+                const due = calculateCreditCardDueDate(item.purchaseDate);
+                due.setHours(0, 0, 0, 0);
+                const diff = Math.ceil((due.getTime() - today) / 86400000);
+                const obj = { type: 'بطاقة', entity: item.bank, description: `${item.bank} - ${item.cardName}`, amount: parseFloat(item.requiredAmount) || 0, dueDate: due, daysLeft: diff };
+                if (diff < 0) allItems.overdue.push(obj);
+                else if (diff === 0) allItems.dueToday.push(obj);
+                else if (diff <= alertDaysLimit) allItems.dueSoon.push(obj);
+                else if (diff <= 14) allItems.upcoming.push(obj);
+            });
+
+            // الديون المجدولة
+            window.appData.scheduledDebts.forEach(item => {
+                const due = new Date(item.dueDate);
+                due.setHours(0, 0, 0, 0);
+                const diff = Math.ceil((due.getTime() - today) / 86400000);
+                const obj = { type: 'دين', entity: 'ديون مجدولة', description: item.description, amount: parseFloat(item.amount) || 0, dueDate: due, daysLeft: diff };
+                if (diff < 0) allItems.overdue.push(obj);
+                else if (diff === 0) allItems.dueToday.push(obj);
+                else if (diff <= alertDaysLimit) allItems.dueSoon.push(obj);
+                else if (diff <= 14) allItems.upcoming.push(obj);
+            });
+
+            // المصروفات بجميع أنواعها
+            window.appData.recurring.forEach(item => {
+                const expenseType = item.expenseType || 'recurring';
+                const amount = parseFloat(item.amount) || 0;
+                let dueDate;
+                if (expenseType === 'one-time') {
+                    dueDate = item.dueDate ? new Date(item.dueDate) : null;
                 } else {
-                    window.appData.installments.forEach((item, idx) => {
-                        let paid = parseInt(item.paidCount) || 0,
-                            total = parseInt(item.totalCount) || 0;
-                        let monthly = parseFloat(item.monthlyAmount) || 0,
-                            totalAmt = parseFloat(item.totalAmount) || 0;
-                        let rem = Math.max(0, totalAmt - (monthly * paid));
-                        totalRem += rem;
-                        totalPaid += monthly * paid;
-                        let next = paid < total ? addMonthsToDateStr(item.startDate, paid) : 'مكتمل';
-                        let prog = total > 0 ? Math.round((paid / total) * 100) : 0;
-                        ib.innerHTML += `
-                            <tr>
-                                <td><b>${item.entity}</b></td>
-                                <td>${totalAmt.toLocaleString()} ${getCurrency()}</td>
-                                <td class="text-primary fw-bold">${monthly.toLocaleString()} ${getCurrency()}</td>
-                                <td><span class="badge bg-dark">${paid}/${total}</span></td>
-                                <td class="text-danger fw-bold">${rem.toLocaleString()} ${getCurrency()}</td>
-                                <td><div class="progress" style="height:8px;"><div class="progress-bar bg-success" style="width:${prog}%"></div></div><small>${prog}%</small></td>
-                                <td><span class="badge ${next==='مكتمل'?'bg-success':'bg-warning text-dark'}">${next==='مكتمل'?'✅ مكتمل':convertToLocalDate(next)}</span></td>
-                                <td>
-                                    <button class="btn btn-sm btn-outline-success px-2 py-0 write-action" onclick="incrementInstallment(${idx})">+1</button>
-                                    <button class="btn btn-sm btn-outline-warning write-action" onclick="editModuleItem('installment',${idx})"><i class="bi bi-pencil"></i></button>
-                                    <button class="btn btn-sm btn-outline-danger write-action" onclick="deleteModuleItem('installment',${idx})"><i class="bi bi-trash"></i></button>
-                                </td>
-                            </tr>`;
+                    dueDate = getNextDateForSpecificDay(item.day);
+                }
+                if (dueDate) {
+                    dueDate.setHours(0, 0, 0, 0);
+                    const diff = Math.ceil((dueDate.getTime() - today) / 86400000);
+                    const obj = { type: 'مصروف', entity: item.category, description: `${item.category} (${expenseType === 'one-time' ? 'مرة واحدة' : 'دوري'})`, amount: amount, dueDate: dueDate, daysLeft: diff };
+                    if (diff < 0 && expenseType === 'recurring') allItems.overdue.push(obj);
+                    else if (diff === 0) allItems.dueToday.push(obj);
+                    else if (diff > 0 && diff <= alertDaysLimit && expenseType === 'recurring') allItems.dueSoon.push(obj);
+                    else if (diff > 0 && diff <= 14 && expenseType === 'recurring') allItems.upcoming.push(obj);
+                    if (expenseType === 'one-time' && diff < 0) allItems.overdue.push(obj);
+                }
+            });
+
+            allItems.overdue.sort((a, b) => a.daysLeft - b.daysLeft);
+            allItems.dueSoon.sort((a, b) => a.daysLeft - b.daysLeft);
+            allItems.upcoming.sort((a, b) => a.daysLeft - b.daysLeft);
+
+            return allItems;
+        }
+
+        function renderSmartAlertsPanel() {
+            const panel = document.getElementById('smartAlertsPanel');
+            if (!panel) return;
+
+            const allItems = collectAllDueItems();
+            const totalOverdue = allItems.overdue.length;
+            const totalDueToday = allItems.dueToday.length;
+            const totalDueSoon = allItems.dueSoon.length;
+            const totalAlerts = totalOverdue + totalDueToday + totalDueSoon;
+
+            let html = '';
+
+            if (totalAlerts > 0) {
+                html += `<div class="alerts-summary-bar">`;
+                if (totalOverdue > 0) html += `<span class="alerts-summary-chip bg-overdue-soft text-overdue fw-bold" style="color:var(--overdue);" onclick="scrollToAlerts('overdue')"><i class="bi bi-exclamation-octagon-fill"></i> ${totalOverdue} متأخر</span>`;
+                if (totalDueToday > 0) html += `<span class="alerts-summary-chip bg-danger-soft text-danger fw-bold" onclick="scrollToAlerts('today')"><i class="bi bi-calendar-x-fill"></i> ${totalDueToday} استحقاق اليوم</span>`;
+                if (totalDueSoon > 0) html += `<span class="alerts-summary-chip bg-warning-soft text-warning fw-bold" style="color:#e0a800;" onclick="scrollToAlerts('soon')"><i class="bi bi-clock-fill"></i> ${totalDueSoon} قريباً</span>`;
+                html += `</div>`;
+            }
+
+            if (totalOverdue > 0) {
+                html += `<div class="mb-3" id="alerts-overdue"><h6 class="fw-bold" style="color:var(--overdue);"><i class="bi bi-exclamation-triangle-fill blink-alert"></i> متأخرات (${totalOverdue})</h6>`;
+                allItems.overdue.forEach(item => {
+                    html += `<div class="alert-item overdue"><div class="d-flex justify-content-between align-items-center"><div><b>${item.type}:</b> ${item.description}</div><div><span class="fw-bold" style="color:var(--overdue);">${item.amount.toLocaleString()} ${getCurrency()}</span> | <span class="badge bg-danger">متأخر ${Math.abs(item.daysLeft)} يوم</span></div></div></div>`;
+                });
+                html += `</div>`;
+            }
+
+            if (totalDueToday > 0) {
+                html += `<div class="mb-3" id="alerts-today"><h6 class="fw-bold" style="color:var(--danger);"><i class="bi bi-calendar-check-fill blink-alert"></i> استحقاق اليوم (${totalDueToday})</h6>`;
+                allItems.dueToday.forEach(item => {
+                    html += `<div class="alert-item due-today"><div class="d-flex justify-content-between align-items-center"><div><b>${item.type}:</b> ${item.description}</div><div><span class="fw-bold" style="color:var(--danger);">${item.amount.toLocaleString()} ${getCurrency()}</span> | <span class="badge bg-danger">اليوم</span></div></div></div>`;
+                });
+                html += `</div>`;
+            }
+
+            if (totalDueSoon > 0) {
+                html += `<div class="mb-3" id="alerts-soon"><h6 class="fw-bold" style="color:#e0a800;"><i class="bi bi-hourglass-split"></i> قريباً خلال ${window.workspaceMeta.alertDays || 3} أيام (${totalDueSoon})</h6>`;
+                allItems.dueSoon.forEach(item => {
+                    html += `<div class="alert-item due-soon"><div class="d-flex justify-content-between align-items-center"><div><b>${item.type}:</b> ${item.description}</div><div><span class="fw-bold" style="color:#e0a800;">${item.amount.toLocaleString()} ${getCurrency()}</span> | <span class="badge bg-warning text-dark">خلال ${item.daysLeft} يوم</span></div></div></div>`;
+                });
+                html += `</div>`;
+            }
+
+            if (totalAlerts === 0) {
+                html = `<div class="alert alert-success text-center mb-3" style="border-radius:var(--radius-lg);"><i class="bi bi-check-circle-fill"></i> <b>لا توجد التزامات قريبة أو متأخرة - وضعك المالي مستقر ✅</b></div>`;
+            }
+
+            panel.innerHTML = html;
+
+            const badge = document.getElementById('notificationBadge');
+            if (badge) {
+                if (totalAlerts > 0) {
+                    badge.textContent = totalAlerts;
+                    badge.style.display = 'block';
+                    if (totalOverdue > 0 || totalDueToday > 0) {
+                        badge.classList.add('blink-alert');
+                    } else {
+                        badge.classList.remove('blink-alert');
+                    }
+                } else {
+                    badge.style.display = 'none';
+                    badge.classList.remove('blink-alert');
+                }
+            }
+        }
+        window.renderSmartAlertsPanel = renderSmartAlertsPanel;
+
+        function scrollToAlerts(category) {
+            const map = { 'overdue': 'alerts-overdue', 'today': 'alerts-today', 'soon': 'alerts-soon' };
+            const targetId = map[category];
+            if (targetId) {
+                const el = document.getElementById(targetId);
+                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+        window.scrollToAlerts = scrollToAlerts;
+
+        function showAlertsPanel() {
+            const allItems = collectAllDueItems();
+            const modalBody = document.getElementById('alertsModalBody');
+            if (!modalBody) return;
+
+            let html = '';
+            const totalAlerts = allItems.overdue.length + allItems.dueToday.length + allItems.dueSoon.length;
+
+            if (totalAlerts === 0) {
+                html = `<div class="text-center py-4"><i class="bi bi-check-circle-fill text-success" style="font-size:3rem;"></i><h5 class="mt-2">لا توجد تنبيهات حالية</h5><p class="text-muted">وضعك المالي مستقر ✅</p></div>`;
+            } else {
+                if (allItems.overdue.length > 0) {
+                    html += `<h6 class="fw-bold text-danger"><i class="bi bi-exclamation-triangle-fill"></i> متأخرات (${allItems.overdue.length})</h6>`;
+                    allItems.overdue.forEach(item => {
+                        html += `<div class="alert alert-danger py-2">🚨 <b>${item.type}:</b> ${item.description} | <b>${item.amount.toLocaleString()} ${getCurrency()}</b> | متأخر ${Math.abs(item.daysLeft)} يوم | ${convertToLocalDate(item.dueDate)}</div>`;
                     });
                 }
-                document.getElementById('installmentsSummaryCard').innerHTML =
-                    `💡 إجمالي المسدد: <b>${totalPaid.toLocaleString()} ${getCurrency()}</b> | المتبقي: <b class="text-danger">${totalRem.toLocaleString()} ${getCurrency()}</b>`;
+                if (allItems.dueToday.length > 0) {
+                    html += `<h6 class="fw-bold text-danger mt-3"><i class="bi bi-calendar-x-fill"></i> استحقاق اليوم (${allItems.dueToday.length})</h6>`;
+                    allItems.dueToday.forEach(item => {
+                        html += `<div class="alert alert-danger py-2">🔴 <b>${item.type}:</b> ${item.description} | <b>${item.amount.toLocaleString()} ${getCurrency()}</b> | اليوم</div>`;
+                    });
+                }
+                if (allItems.dueSoon.length > 0) {
+                    html += `<h6 class="fw-bold text-warning mt-3"><i class="bi bi-hourglass-split"></i> قريباً (${allItems.dueSoon.length})</h6>`;
+                    allItems.dueSoon.forEach(item => {
+                        html += `<div class="alert alert-warning py-2">🟡 <b>${item.type}:</b> ${item.description} | <b>${item.amount.toLocaleString()} ${getCurrency()}</b> | خلال ${item.daysLeft} يوم | ${convertToLocalDate(item.dueDate)}</div>`;
+                    });
+                }
             }
 
-            // المصروفات الدورية
+            modalBody.innerHTML = html;
+            new bootstrap.Modal(document.getElementById('alertsModal')).show();
+        }
+        window.showAlertsPanel = showAlertsPanel;
+
+        function requestNotificationPermission() {
+            if (!('Notification' in window)) { showCustomAlert('المتصفح لا يدعم الإشعارات.'); return; }
+            if (Notification.permission === 'granted') {
+                window.notificationsEnabled = true;
+                showCustomAlert('الإشعارات مفعلة.', 'تم');
+                updateNotificationBadge();
+                startNotificationChecker();
+            } else if (Notification.permission === 'denied') {
+                showCustomAlert('ممنوعة من المتصفح.', 'خطأ');
+            } else {
+                Notification.requestPermission().then(permission => {
+                    if (permission === 'granted') {
+                        window.notificationsEnabled = true;
+                        showCustomAlert('تم التفعيل.', 'تم');
+                        updateNotificationBadge();
+                        startNotificationChecker();
+                    }
+                });
+            }
+        }
+        window.requestNotificationPermission = requestNotificationPermission;
+
+        function checkUpcomingDues() {
+            if (!window.notificationsEnabled && Notification.permission !== 'granted') return;
+            const allItems = collectAllDueItems();
+            const urgentItems = [...allItems.overdue, ...allItems.dueToday, ...allItems.dueSoon];
+            const totalUrgent = urgentItems.length;
+
+            const badge = document.getElementById('notificationBadge');
+            if (badge) {
+                if (totalUrgent > 0) {
+                    badge.textContent = totalUrgent;
+                    badge.style.display = 'block';
+                } else {
+                    badge.style.display = 'none';
+                }
+            }
+
+            if (totalUrgent > 0 && window.notificationsEnabled) {
+                const totalAmount = urgentItems.reduce((sum, item) => sum + item.amount, 0);
+                new Notification('📌 تنبيه مالي - Egyup', {
+                    body: `لديك ${totalUrgent} التزامات بقيمة ${totalAmount.toLocaleString()} ${getCurrency()}. المتأخرات: ${allItems.overdue.length}`,
+                    icon: 'https://i.ibb.co/9mj4x6NH/Chat-GPT-Image-26-2026-06-28-40.png',
+                    tag: 'egyup-dues',
+                    requireInteraction: true
+                });
+            }
+        }
+        window.checkUpcomingDues = checkUpcomingDues;
+
+        function startNotificationChecker() {
+            checkUpcomingDues();
+            if (window.notificationInterval) clearInterval(window.notificationInterval);
+            window.notificationInterval = setInterval(checkUpcomingDues, 900000);
+        }
+
+        function updateNotificationBadge() {
+            checkUpcomingDues();
+            renderSmartAlertsPanel();
+        }
+        window.updateNotificationBadge = updateNotificationBadge;
+
+        // ======== عرض جميع الجداول ========
+        function renderAllModulesTables() {
+            renderInstallmentsTable();
+
             let rb = document.getElementById('recurringTableBody');
             if (rb) {
                 rb.innerHTML = '';
                 if (window.appData.recurring.length === 0) {
-                    rb.innerHTML =
-                        `<tr><td colspan="5"><div class="empty-state"><i class="bi bi-receipt-cutoff"></i><p>لا توجد مصروفات</p><button class="btn btn-sm btn-success write-action" onclick="showFormModal('recurring')"><i class="bi bi-plus-circle"></i> إضافة</button></div></td></tr>`;
+                    rb.innerHTML = `<tr><td colspan="6"><div class="empty-state"><i class="bi bi-receipt-cutoff"></i><p>لا توجد مصروفات</p><button class="btn btn-sm btn-success write-action" onclick="showFormModal('recurring')"><i class="bi bi-plus-circle"></i> إضافة مصروف</button></div></td></tr>`;
                 } else {
                     window.appData.recurring.forEach((item, idx) => {
-                        let nd = getNextDateForSpecificDay(item.day);
-                        rb.innerHTML +=
-                            `<tr><td>${item.category}</td><td class="fw-bold">${parseFloat(item.amount).toLocaleString()} ${getCurrency()}</td><td>يوم ${item.day}</td><td>${convertToLocalDate(nd)}</td><td><button class="btn btn-sm btn-outline-warning write-action" onclick="editModuleItem('recurring',${idx})"><i class="bi bi-pencil"></i></button> <button class="btn btn-sm btn-outline-danger write-action" onclick="deleteModuleItem('recurring',${idx})"><i class="bi bi-trash"></i></button></td></tr>`;
+                        const expenseType = item.expenseType || 'recurring';
+                        let dateDisplay = '';
+                        let statusDisplay = '';
+                        if (expenseType === 'one-time') {
+                            dateDisplay = convertToLocalDate(item.dueDate);
+                            const due = new Date(item.dueDate);
+                            due.setHours(0,0,0,0);
+                            const diff = calculateDaysLeft(due);
+                            statusDisplay = diff < 0 ? '<span class="badge bg-danger">متأخر</span>' : (diff === 0 ? '<span class="badge bg-warning text-dark">اليوم</span>' : '<span class="badge bg-success">قادم</span>');
+                        } else {
+                            const nd = getNextDateForSpecificDay(item.day);
+                            dateDisplay = `يوم ${item.day} (${convertToLocalDate(nd)})`;
+                            statusDisplay = '<span class="badge bg-info">دوري نشط</span>';
+                        }
+                        rb.innerHTML += `
+                            <tr>
+                                <td>${item.category}</td>
+                                <td><span class="expense-type-badge ${expenseType==='one-time'?'bg-warning text-dark':'bg-primary'}">${expenseType==='one-time'?'مرة واحدة':'دوري شهري'}</span></td>
+                                <td class="fw-bold">${parseFloat(item.amount).toLocaleString()} ${getCurrency()}</td>
+                                <td>${dateDisplay}</td>
+                                <td>${statusDisplay}</td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-warning write-action" onclick="editModuleItem('recurring',${idx})"><i class="bi bi-pencil"></i></button>
+                                    <button class="btn btn-sm btn-outline-danger write-action" onclick="deleteModuleItem('recurring',${idx})"><i class="bi bi-trash"></i></button>
+                                </td>
+                            </tr>`;
                     });
                 }
             }
 
-            // البطاقات
             let cb = document.getElementById('cardsTableBody');
             if (cb) {
                 cb.innerHTML = '';
                 if (window.appData.cards.length === 0) {
-                    cb.innerHTML =
-                        `<tr><td colspan="7"><div class="empty-state"><i class="bi bi-credit-card"></i><p>لا توجد مديونيات</p><button class="btn btn-sm btn-success write-action" onclick="showFormModal('card')"><i class="bi bi-plus-circle"></i> إضافة</button></div></td></tr>`;
+                    cb.innerHTML = `<tr><td colspan="7"><div class="empty-state"><i class="bi bi-credit-card"></i><p>لا توجد مديونيات</p><button class="btn btn-sm btn-success write-action" onclick="showFormModal('card')"><i class="bi bi-plus-circle"></i> إضافة</button></div></td></tr>`;
                 } else {
                     window.appData.cards.forEach((item, idx) => {
                         let due = calculateCreditCardDueDate(item.purchaseDate);
                         let days = calculateDaysLeft(due);
-                        cb.innerHTML +=
-                            `<tr><td><b>${item.bank}</b></td><td>${item.cardName}</td><td>${convertToLocalDate(item.purchaseDate)}</td><td class="text-danger fw-bold">${parseFloat(item.requiredAmount).toLocaleString()} ${getCurrency()}</td><td>${convertToLocalDate(due)}</td><td><span class="badge ${days<3?'bg-danger':'bg-success'}">${days<0?'متأخر':days+' يوم'}</span></td><td><button class="btn btn-sm btn-outline-primary px-2 py-0 write-action" onclick="clearCardDebt(${idx})">✅ سداد</button> <button class="btn btn-sm btn-outline-warning write-action" onclick="editModuleItem('card',${idx})"><i class="bi bi-pencil"></i></button> <button class="btn btn-sm btn-outline-danger write-action" onclick="deleteModuleItem('card',${idx})"><i class="bi bi-trash"></i></button></td></tr>`;
+                        cb.innerHTML += `<tr><td><b>${item.bank}</b></td><td>${item.cardName}</td><td>${convertToLocalDate(item.purchaseDate)}</td><td class="text-danger fw-bold">${parseFloat(item.requiredAmount).toLocaleString()} ${getCurrency()}</td><td>${convertToLocalDate(due)}</td><td><span class="badge ${days<0?'bg-danger':(days<=3?'bg-warning text-dark':'bg-success')}">${days<0?'متأخر':days+' يوم'}</span></td><td><button class="btn btn-sm btn-outline-primary px-2 py-0 write-action" onclick="clearCardDebt(${idx})">✅ سداد</button> <button class="btn btn-sm btn-outline-warning write-action" onclick="editModuleItem('card',${idx})"><i class="bi bi-pencil"></i></button> <button class="btn btn-sm btn-outline-danger write-action" onclick="deleteModuleItem('card',${idx})"><i class="bi bi-trash"></i></button></td></tr>`;
                     });
                 }
             }
 
-            // الدخل
             let inb = document.getElementById('incomeTableBody');
             if (inb) {
                 inb.innerHTML = '';
                 if (window.appData.income.length === 0) {
-                    inb.innerHTML =
-                        `<tr><td colspan="4"><div class="empty-state"><i class="bi bi-cash-stack"></i><p>لا توجد مصادر دخل</p><button class="btn btn-sm btn-success write-action" onclick="showFormModal('income')"><i class="bi bi-plus-circle"></i> إضافة</button></div></td></tr>`;
+                    inb.innerHTML = `<tr><td colspan="4"><div class="empty-state"><i class="bi bi-cash-stack"></i><p>لا توجد مصادر دخل</p><button class="btn btn-sm btn-success write-action" onclick="showFormModal('income')"><i class="bi bi-plus-circle"></i> إضافة</button></div></td></tr>`;
                 } else {
                     window.appData.income.forEach((item, idx) => {
-                        inb.innerHTML +=
-                            `<tr><td>${item.source}</td><td class="text-success fw-bold">${parseFloat(item.amount).toLocaleString()} ${getCurrency()}</td><td>يوم ${item.day}</td><td><button class="btn btn-sm btn-outline-warning write-action" onclick="editModuleItem('income',${idx})"><i class="bi bi-pencil"></i></button> <button class="btn btn-sm btn-outline-danger write-action" onclick="deleteModuleItem('income',${idx})"><i class="bi bi-trash"></i></button></td></tr>`;
+                        inb.innerHTML += `<tr><td>${item.source}</td><td class="text-success fw-bold">${parseFloat(item.amount).toLocaleString()} ${getCurrency()}</td><td>يوم ${item.day}</td><td><button class="btn btn-sm btn-outline-warning write-action" onclick="editModuleItem('income',${idx})"><i class="bi bi-pencil"></i></button> <button class="btn btn-sm btn-outline-danger write-action" onclick="deleteModuleItem('income',${idx})"><i class="bi bi-trash"></i></button></td></tr>`;
                     });
                 }
             }
 
-            // الادخار
             let sb = document.getElementById('savingsTableBody');
             if (sb) {
                 sb.innerHTML = '';
                 if (window.appData.savings.length === 0) {
-                    sb.innerHTML =
-                        `<tr><td colspan="8"><div class="empty-state"><i class="bi bi-safe2"></i><p>لا توجد أصول</p><button class="btn btn-sm btn-success write-action" onclick="showFormModal('savings')"><i class="bi bi-plus-circle"></i> إضافة</button></div></td></tr>`;
+                    sb.innerHTML = `<tr><td colspan="8"><div class="empty-state"><i class="bi bi-safe2"></i><p>لا توجد أصول</p><button class="btn btn-sm btn-success write-action" onclick="showFormModal('savings')"><i class="bi bi-plus-circle"></i> إضافة</button></div></td></tr>`;
                 } else {
                     window.appData.savings.forEach((item, idx) => {
                         let assetType = item.assetType || 'cash';
@@ -1304,24 +1338,17 @@
                         let purchasePrice = parseFloat(item.purchasePrice) || 0;
                         let purchaseDate = item.purchaseDate ? convertToLocalDate(item.purchaseDate) : '-';
                         let pct = tgt > 0 ? Math.min(100, Math.round((finValue / tgt) * 100)) : 100;
-                        let badgeColor = assetType === 'gold' ? 'bg-warning text-dark' : (assetType ===
-                            'silver' ? 'bg-light text-dark border' : 'bg-primary text-white');
-                        let purityText = assetType === 'gold' ? ` عيار ${item.karat||24}` : (assetType ===
-                            'silver' ? ` عيار ${item.silverPurity||'999'}` : '');
-                        let assetName = assetType === 'gold' ? `ذهب${purityText}` : (assetType === 'silver' ?
-                            `فضة${purityText}` : 'كاش');
-                        let priceInfo = (assetType === 'gold' || assetType === 'silver') ?
-                            `<br><small class="text-muted">سعر الجرام: ${(parseFloat(item.currentPricePerGram)||0).toLocaleString()} ${getCurrency()}</small>` :
-                            '';
-                        let purchaseInfo = assetType === 'cash' ? '-' : (purchasePrice > 0 ? purchasePrice
-                            .toLocaleString() + ' ' + getCurrency() : '-');
+                        let badgeColor = assetType === 'gold' ? 'bg-warning text-dark' : (assetType === 'silver' ? 'bg-light text-dark border' : 'bg-primary text-white');
+                        let purityText = assetType === 'gold' ? ` عيار ${item.karat||24}` : (assetType === 'silver' ? ` عيار ${item.silverPurity||'999'}` : '');
+                        let assetName = assetType === 'gold' ? `ذهب${purityText}` : (assetType === 'silver' ? `فضة${purityText}` : 'كاش');
+                        let priceInfo = (assetType === 'gold' || assetType === 'silver') ? `<br><small class="text-muted">سعر الجرام: ${(parseFloat(item.currentPricePerGram)||0).toLocaleString()} ${getCurrency()}</small>` : '';
+                        let purchaseInfo = assetType === 'cash' ? '-' : (purchasePrice > 0 ? purchasePrice.toLocaleString() + ' ' + getCurrency() : '-');
                         let profitHtml = '';
                         if (assetType !== 'cash' && purchasePrice > 0) {
                             let profit = finValue - purchasePrice;
                             let profitClass = profit >= 0 ? 'text-success' : 'text-danger';
                             let profitSign = profit >= 0 ? '+' : '';
-                            profitHtml =
-                                `<br><small class="${profitClass} fw-bold">${profitSign}${profit.toLocaleString()} ${getCurrency()}</small>`;
+                            profitHtml = `<br><small class="${profitClass} fw-bold">${profitSign}${profit.toLocaleString()} ${getCurrency()}</small>`;
                         }
                         let purchaseCell = assetType === 'cash' ? '-' : `${purchaseInfo}${profitHtml}`;
                         let dateInfo = assetType === 'cash' ? '-' : purchaseDate;
@@ -1344,17 +1371,14 @@
                 }
             }
 
-            // الديون المجدولة
             let sdb = document.getElementById('scheduledDebtsTableBody');
             if (sdb) {
                 sdb.innerHTML = '';
                 if (window.appData.scheduledDebts.length === 0) {
-                    sdb.innerHTML =
-                        `<tr><td colspan="5"><div class="empty-state"><i class="bi bi-calendar-x"></i><p>لا توجد ديون</p><button class="btn btn-sm btn-success write-action" onclick="showFormModal('scheduledDebt')"><i class="bi bi-plus-circle"></i> إضافة</button></div></td></tr>`;
+                    sdb.innerHTML = `<tr><td colspan="5"><div class="empty-state"><i class="bi bi-calendar-x"></i><p>لا توجد ديون</p><button class="btn btn-sm btn-success write-action" onclick="showFormModal('scheduledDebt')"><i class="bi bi-plus-circle"></i> إضافة</button></div></td></tr>`;
                 } else {
                     window.appData.scheduledDebts.forEach((item, idx) => {
-                        sdb.innerHTML +=
-                            `<tr><td><b>${item.description}</b></td><td class="text-danger fw-bold">${parseFloat(item.amount).toLocaleString()} ${getCurrency()}</td><td>${convertToLocalDate(item.dueDate)}</td><td class="text-muted small">${item.notes||'-'}</td><td><button class="btn btn-sm btn-outline-warning write-action" onclick="editModuleItem('scheduledDebt',${idx})"><i class="bi bi-pencil"></i></button> <button class="btn btn-sm btn-outline-danger write-action" onclick="deleteModuleItem('scheduledDebt',${idx})"><i class="bi bi-trash"></i></button></td></tr>`;
+                        sdb.innerHTML += `<tr><td><b>${item.description}</b></td><td class="text-danger fw-bold">${parseFloat(item.amount).toLocaleString()} ${getCurrency()}</td><td>${convertToLocalDate(item.dueDate)}</td><td class="text-muted small">${item.notes||'-'}</td><td><button class="btn btn-sm btn-outline-warning write-action" onclick="editModuleItem('scheduledDebt',${idx})"><i class="bi bi-pencil"></i></button> <button class="btn btn-sm btn-outline-danger write-action" onclick="deleteModuleItem('scheduledDebt',${idx})"><i class="bi bi-trash"></i></button></td></tr>`;
                     });
                 }
             }
@@ -1363,7 +1387,7 @@
         }
         window.renderAllModulesTables = renderAllModulesTables;
 
-        // ======== دوال التعديل والحذف والإضافة ========
+        // ======== دوال النماذج ========
         let currentEditType = '';
         let currentEditIndex = null;
 
@@ -1388,10 +1412,22 @@
                 `;
             } else if (type === 'recurring') {
                 let item = isEdit ? window.appData.recurring[editIndex] : {};
+                const currentType = item.expenseType || 'recurring';
                 body.innerHTML = `
+                    <label class="small fw-bold mb-1">نوع المصروف:</label>
+                    <select id="re_expenseType" class="form-select mb-2" onchange="toggleExpenseDateFields()">
+                        <option value="recurring" ${currentType==='recurring'?'selected':''}>دوري متكرر شهرياً</option>
+                        <option value="one-time" ${currentType==='one-time'?'selected':''}>مصروف لمرة واحدة</option>
+                    </select>
                     <input type="text" id="re_cat" class="form-control mb-2" placeholder="الفئة" value="${item.category||''}">
                     <input type="number" id="re_amt" class="form-control mb-2" placeholder="المبلغ" value="${item.amount||''}">
-                    <input type="number" id="re_day" class="form-control" placeholder="يوم الاستحقاق" value="${item.day||''}">
+                    <div id="expenseDateFields">
+                        ${currentType === 'one-time' ? `
+                        <label class="small text-muted">تاريخ الاستحقاق:</label><input type="date" id="re_dueDate" class="form-control" value="${item.dueDate||''}">
+                        ` : `
+                        <input type="number" id="re_day" class="form-control" placeholder="يوم الاستحقاق الشهري" value="${item.day||''}">
+                        `}
+                    </div>
                 `;
             } else if (type === 'card') {
                 let item = isEdit ? window.appData.cards[editIndex] : {};
@@ -1437,6 +1473,18 @@
             new bootstrap.Modal(document.getElementById('formModal')).show();
         }
         window.showFormModal = showFormModal;
+
+        function toggleExpenseDateFields() {
+            const type = document.getElementById('re_expenseType')?.value;
+            const container = document.getElementById('expenseDateFields');
+            if (!container) return;
+            if (type === 'one-time') {
+                container.innerHTML = `<label class="small text-muted">تاريخ الاستحقاق:</label><input type="date" id="re_dueDate" class="form-control">`;
+            } else {
+                container.innerHTML = `<input type="number" id="re_day" class="form-control" placeholder="يوم الاستحقاق الشهري">`;
+            }
+        }
+        window.toggleExpenseDateFields = toggleExpenseDateFields;
 
         function adjustSavingsInputs() {
             let type = document.getElementById('sav_type')?.value;
@@ -1490,12 +1538,8 @@
 
         function processFormSubmit() {
             if (window.userRole === 'Viewer') { showCustomAlert('صلاحية قراءة فقط.', 'خطأ'); return; }
-            let type = currentEditType,
-                idx = currentEditIndex,
-                isEdit = idx !== null,
-                obj = {};
-            const isEmptyOrZero = v => v === null || v === undefined || v === '' || String(v).trim() === '' || Number(v) ===
-                0;
+            let type = currentEditType, idx = currentEditIndex, isEdit = idx !== null, obj = {};
+            const isEmptyOrZero = v => v === null || v === undefined || v === '' || String(v).trim() === '' || Number(v) === 0;
             const showErr = m => showCustomAlert(m, 'تنبيه');
 
             try {
@@ -1505,50 +1549,49 @@
                     let monthlyAmount = parseFloat(document.getElementById('in_mon')?.value) || 0;
                     let totalCount = parseInt(document.getElementById('in_cnt')?.value) || 0;
                     let startDate = document.getElementById('in_str')?.value || '';
-                    if (isEmptyOrZero(entity) || isEmptyOrZero(totalAmount) || isEmptyOrZero(monthlyAmount) ||
-                        isEmptyOrZero(totalCount) || isEmptyOrZero(startDate)) { showErr('بيانات غير مكتملة!'); return; }
-                    obj = { entity, totalAmount, monthlyAmount, totalCount, paidCount: parseInt(document.getElementById(
-                            'in_pad')?.value) || 0,
-                        startDate };
+                    if (isEmptyOrZero(entity) || isEmptyOrZero(totalAmount) || isEmptyOrZero(monthlyAmount) || isEmptyOrZero(totalCount) || isEmptyOrZero(startDate)) { showErr('بيانات غير مكتملة!'); return; }
+                    obj = { entity, totalAmount, monthlyAmount, totalCount, paidCount: parseInt(document.getElementById('in_pad')?.value) || 0, startDate };
                 } else if (type === 'recurring') {
                     let category = document.getElementById('re_cat')?.value?.trim() || '';
                     let amount = parseFloat(document.getElementById('re_amt')?.value) || 0;
-                    let day = parseInt(document.getElementById('re_day')?.value) || 0;
-                    if (isEmptyOrZero(category) || isEmptyOrZero(amount) || isEmptyOrZero(day)) { showErr(
-                            'بيانات غير مكتملة!'); return; }
-                    obj = { category, amount, day };
+                    let expenseType = document.getElementById('re_expenseType')?.value || 'recurring';
+                    if (isEmptyOrZero(category) || isEmptyOrZero(amount)) { showErr('بيانات غير مكتملة!'); return; }
+                    if (expenseType === 'one-time') {
+                        let dueDate = document.getElementById('re_dueDate')?.value || '';
+                        if (isEmptyOrZero(dueDate)) { showErr('تاريخ الاستحقاق مطلوب للمصروف لمرة واحدة!'); return; }
+                        obj = { category, amount, expenseType, dueDate };
+                    } else {
+                        let day = parseInt(document.getElementById('re_day')?.value) || 0;
+                        if (isEmptyOrZero(day)) { showErr('يوم الاستحقاق مطلوب!'); return; }
+                        obj = { category, amount, expenseType, day };
+                    }
                 } else if (type === 'card') {
                     let bank = document.getElementById('ca_bnk')?.value?.trim() || '';
                     let cardName = document.getElementById('ca_nam')?.value?.trim() || '';
                     let requiredAmount = parseFloat(document.getElementById('ca_req')?.value) || 0;
                     let purchaseDate = document.getElementById('ca_pdt')?.value || '';
-                    if (isEmptyOrZero(bank) || isEmptyOrZero(cardName) || isEmptyOrZero(requiredAmount) || isEmptyOrZero(
-                            purchaseDate)) { showErr('بيانات غير مكتملة!'); return; }
+                    if (isEmptyOrZero(bank) || isEmptyOrZero(cardName) || isEmptyOrZero(requiredAmount) || isEmptyOrZero(purchaseDate)) { showErr('بيانات غير مكتملة!'); return; }
                     obj = { bank, cardName, requiredAmount, purchaseDate };
                 } else if (type === 'income') {
                     let source = document.getElementById('inc_src')?.value?.trim() || '';
                     let amount = parseFloat(document.getElementById('inc_amt')?.value) || 0;
                     let day = parseInt(document.getElementById('inc_day')?.value) || 0;
-                    if (isEmptyOrZero(source) || isEmptyOrZero(amount) || isEmptyOrZero(day)) { showErr(
-                            'بيانات غير مكتملة!'); return; }
+                    if (isEmptyOrZero(source) || isEmptyOrZero(amount) || isEmptyOrZero(day)) { showErr('بيانات غير مكتملة!'); return; }
                     obj = { source, amount, day };
                 } else if (type === 'savings') {
                     let assetType = document.getElementById('sav_type')?.value || 'cash';
                     let goalName = document.getElementById('sav_nam')?.value?.trim() || '';
                     let currentAmount = parseFloat(document.getElementById('sav_cur')?.value) || 0;
                     if (isEmptyOrZero(goalName)) { showErr('اسم الصندوق مطلوب!'); return; }
-                    obj = { assetType, goalName, currentAmount, targetAmount: parseFloat(document.getElementById(
-                            'sav_tgt')?.value) || 0 };
+                    obj = { assetType, goalName, currentAmount, targetAmount: parseFloat(document.getElementById('sav_tgt')?.value) || 0 };
                     if (assetType === 'gold') {
                         obj.karat = parseInt(document.getElementById('sav_karat')?.value) || 24;
-                        obj.currentPricePerGram = parseFloat(document.getElementById('sav_price_gram')?.value) ||
-                            getLivePriceForGold(obj.karat);
+                        obj.currentPricePerGram = parseFloat(document.getElementById('sav_price_gram')?.value) || getLivePriceForGold(obj.karat);
                         obj.purchasePrice = parseFloat(document.getElementById('sav_purchase')?.value) || 0;
                         obj.purchaseDate = document.getElementById('sav_pdate')?.value || '';
                     } else if (assetType === 'silver') {
                         obj.silverPurity = document.getElementById('sav_purity')?.value || '999';
-                        obj.currentPricePerGram = parseFloat(document.getElementById('sav_price_gram')?.value) || window
-                            .livePrices.silverPerGram;
+                        obj.currentPricePerGram = parseFloat(document.getElementById('sav_price_gram')?.value) || window.livePrices.silverPerGram;
                         obj.purchasePrice = parseFloat(document.getElementById('sav_purchase')?.value) || 0;
                         obj.purchaseDate = document.getElementById('sav_pdate')?.value || '';
                     }
@@ -1557,31 +1600,23 @@
                     let amount = parseFloat(document.getElementById('sd_amt')?.value) || 0;
                     let dueDate = document.getElementById('sd_date')?.value || '';
                     let notes = document.getElementById('sd_notes')?.value?.trim() || '';
-                    if (isEmptyOrZero(description) || isEmptyOrZero(amount) || isEmptyOrZero(dueDate)) { showErr(
-                            'بيانات غير مكتملة!'); return; }
+                    if (isEmptyOrZero(description) || isEmptyOrZero(amount) || isEmptyOrZero(dueDate)) { showErr('بيانات غير مكتملة!'); return; }
                     obj = { description, amount, dueDate, notes };
                 }
 
                 if (isEdit) {
-                    if (type === 'installment') window.appData.installments[idx] = obj;
-                    else if (type === 'recurring') window.appData.recurring[idx] = obj;
-                    else if (type === 'card') window.appData.cards[idx] = obj;
-                    else if (type === 'income') window.appData.income[idx] = obj;
-                    else if (type === 'savings') window.appData.savings[idx] = obj;
-                    else if (type === 'scheduledDebt') window.appData.scheduledDebts[idx] = obj;
+                    const key = type === 'installment' ? 'installments' : type === 'recurring' ? 'recurring' : type === 'card' ? 'cards' : type === 'income' ? 'income' : type === 'savings' ? 'savings' : 'scheduledDebts';
+                    window.appData[key][idx] = obj;
                 } else {
-                    if (type === 'installment') window.appData.installments.push(obj);
-                    else if (type === 'recurring') window.appData.recurring.push(obj);
-                    else if (type === 'card') window.appData.cards.push(obj);
-                    else if (type === 'income') window.appData.income.push(obj);
-                    else if (type === 'savings') window.appData.savings.push(obj);
-                    else if (type === 'scheduledDebt') window.appData.scheduledDebts.push(obj);
+                    const key = type === 'installment' ? 'installments' : type === 'recurring' ? 'recurring' : type === 'card' ? 'cards' : type === 'income' ? 'income' : type === 'savings' ? 'savings' : 'scheduledDebts';
+                    window.appData[key].push(obj);
                 }
 
                 backupDataLocally();
                 renderAllModulesTables();
                 calculateFinanceReport();
                 calculateGlobalOverview();
+                renderSmartAlertsPanel();
                 bootstrap.Modal.getInstance(document.getElementById('formModal')).hide();
             } catch (e) {
                 console.error(e);
@@ -1591,14 +1626,13 @@
 
         function incrementInstallment(idx) {
             if (window.userRole === 'Viewer') { showCustomAlert('صلاحية قراءة فقط.', 'خطأ'); return; }
-            if ((parseInt(window.appData.installments[idx].paidCount) || 0) < (parseInt(window.appData.installments[idx]
-                    .totalCount) || 0)) {
-                window.appData.installments[idx].paidCount = (parseInt(window.appData.installments[idx].paidCount) || 0) +
-                    1;
+            if ((parseInt(window.appData.installments[idx].paidCount) || 0) < (parseInt(window.appData.installments[idx].totalCount) || 0)) {
+                window.appData.installments[idx].paidCount = (parseInt(window.appData.installments[idx].paidCount) || 0) + 1;
                 backupDataLocally();
                 renderAllModulesTables();
                 calculateFinanceReport();
                 calculateGlobalOverview();
+                renderSmartAlertsPanel();
             }
         }
         window.incrementInstallment = incrementInstallment;
@@ -1611,6 +1645,7 @@
                 renderAllModulesTables();
                 calculateFinanceReport();
                 calculateGlobalOverview();
+                renderSmartAlertsPanel();
             });
         }
         window.clearCardDebt = clearCardDebt;
@@ -1632,16 +1667,13 @@
         function deleteModuleItem(type, idx) {
             if (window.userRole === 'Viewer') { showCustomAlert('صلاحية قراءة فقط.', 'خطأ'); return; }
             showCustomConfirm('حذف هذا البند نهائياً؟', () => {
-                if (type === 'installment') window.appData.installments.splice(idx, 1);
-                else if (type === 'recurring') window.appData.recurring.splice(idx, 1);
-                else if (type === 'card') window.appData.cards.splice(idx, 1);
-                else if (type === 'income') window.appData.income.splice(idx, 1);
-                else if (type === 'savings') window.appData.savings.splice(idx, 1);
-                else if (type === 'scheduledDebt') window.appData.scheduledDebts.splice(idx, 1);
+                const key = type === 'installment' ? 'installments' : type === 'recurring' ? 'recurring' : type === 'card' ? 'cards' : type === 'income' ? 'income' : type === 'savings' ? 'savings' : 'scheduledDebts';
+                window.appData[key].splice(idx, 1);
                 backupDataLocally();
                 renderAllModulesTables();
                 calculateFinanceReport();
                 calculateGlobalOverview();
+                renderSmartAlertsPanel();
             });
         }
         window.deleteModuleItem = deleteModuleItem;
@@ -1652,8 +1684,7 @@
             if (!container) return;
             container.innerHTML = '';
             if (window.appData.goals.length === 0) {
-                container.innerHTML =
-                    `<div class="empty-state" style="grid-column:1/-1;"><i class="bi bi-check2-square"></i><p>لا توجد أهداف</p><button class="btn btn-sm btn-success write-action" onclick="showGoalFormModal()"><i class="bi bi-plus-circle"></i> إضافة هدف</button></div>`;
+                container.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><i class="bi bi-check2-square"></i><p>لا توجد أهداف</p><button class="btn btn-sm btn-success write-action" onclick="showGoalFormModal()"><i class="bi bi-plus-circle"></i> إضافة هدف</button></div>`;
                 return;
             }
             window.appData.goals.forEach((goal, idx) => {
@@ -1695,12 +1726,7 @@
             document.getElementById('formModalSubmitBtn').onclick = () => {
                 const title = document.getElementById('goal_title').value.trim();
                 if (!title) { showCustomAlert('أدخل عنواناً.', 'خطأ'); return; }
-                const goalObj = {
-                    title,
-                    description: document.getElementById('goal_desc').value.trim(),
-                    dueDate: document.getElementById('goal_due').value,
-                    completed: document.getElementById('goal_completed').checked
-                };
+                const goalObj = { title, description: document.getElementById('goal_desc').value.trim(), dueDate: document.getElementById('goal_due').value, completed: document.getElementById('goal_completed').checked };
                 if (isEdit) window.appData.goals[index] = goalObj;
                 else window.appData.goals.push(goalObj);
                 backupDataLocally();
@@ -1721,11 +1747,7 @@
 
         function deleteGoal(idx) {
             if (window.userRole === 'Viewer') { showCustomAlert('صلاحية قراءة فقط.', 'خطأ'); return; }
-            showCustomConfirm('حذف الهدف؟', () => {
-                window.appData.goals.splice(idx, 1);
-                backupDataLocally();
-                renderGoals();
-            });
+            showCustomConfirm('حذف الهدف؟', () => { window.appData.goals.splice(idx, 1); backupDataLocally(); renderGoals(); });
         }
         window.deleteGoal = deleteGoal;
 
@@ -1770,14 +1792,11 @@
                         renderGoals();
                         calculateFinanceReport();
                         calculateGlobalOverview();
+                        renderSmartAlertsPanel();
                         loadMemoData();
                         showCustomAlert('✅ استيراد ناجح.', 'نجاح');
-                    } else {
-                        showCustomAlert('⚠️ الملف غير متوافق.', 'خطأ');
-                    }
-                } catch (err) {
-                    showCustomAlert('⚠️ الملف تالف.', 'خطأ');
-                }
+                    } else { showCustomAlert('⚠️ الملف غير متوافق.', 'خطأ'); }
+                } catch (err) { showCustomAlert('⚠️ الملف تالف.', 'خطأ'); }
             };
             reader.readAsText(event.target.files[0]);
         }
@@ -1785,15 +1804,31 @@
 
         // ======== التصفية ========
         function filterTable(type) {
-            let sid = '',
-                tid = '';
-            if (type === 'installments') { sid = 'searchInstallments';
-                tid = 'installmentsTableBody'; } else if (type === 'recurring') { sid = 'searchRecurring';
-                tid = 'recurringTableBody'; } else if (type === 'cards') { sid = 'searchCards';
-                tid = 'cardsTableBody'; } else if (type === 'income') { sid = 'searchIncome';
-                tid = 'incomeTableBody'; } else if (type === 'savings') { sid = 'searchSavings';
-                tid = 'savingsTableBody'; } else if (type === 'scheduledDebts') { sid = 'searchScheduledDebts';
-                tid = 'scheduledDebtsTableBody'; }
+            if (type === 'installments') {
+                let q = document.getElementById('searchInstallments').value.toLowerCase();
+                let rows = document.querySelectorAll('#installmentsTableBody tr');
+                let entitiesToShow = new Set();
+                rows.forEach(r => {
+                    const text = r.textContent.toLowerCase();
+                    const isChild = r.classList.contains('entity-child-row');
+                    if (!isChild && text.includes(q)) { entitiesToShow.add(r.getAttribute('data-entity')); }
+                    if (isChild && text.includes(q)) { entitiesToShow.add(r.getAttribute('data-parent')); }
+                });
+                rows.forEach(r => {
+                    const isGroup = r.classList.contains('entity-group-row');
+                    const isChild = r.classList.contains('entity-child-row');
+                    const entity = isGroup ? r.getAttribute('data-entity') : r.getAttribute('data-parent');
+                    if (q === '' || entitiesToShow.has(entity)) { r.style.display = ''; }
+                    else { r.style.display = 'none'; }
+                });
+                return;
+            }
+            let sid = '', tid = '';
+            if (type === 'recurring') { sid = 'searchRecurring'; tid = 'recurringTableBody'; }
+            else if (type === 'cards') { sid = 'searchCards'; tid = 'cardsTableBody'; }
+            else if (type === 'income') { sid = 'searchIncome'; tid = 'incomeTableBody'; }
+            else if (type === 'savings') { sid = 'searchSavings'; tid = 'savingsTableBody'; }
+            else if (type === 'scheduledDebts') { sid = 'searchScheduledDebts'; tid = 'scheduledDebtsTableBody'; }
             if (!sid || !tid) return;
             let q = document.getElementById(sid).value.toLowerCase();
             let rows = document.getElementById(tid).getElementsByTagName('tr');
@@ -1801,13 +1836,115 @@
         }
         window.filterTable = filterTable;
 
-        // ======== التقارير ========
+        // ======== أسعار الذهب والفضة ========
+        function recalcLivePriceDerivatives() {
+            const ounceToGram = 31.1035;
+            const goldPerGramUSD = window.livePrices.goldOunce / ounceToGram;
+            const silverPerGramUSD = window.livePrices.silverOunce / ounceToGram;
+            window.livePrices.goldPerGram24 = goldPerGramUSD * window.livePrices.usdToEGP;
+            window.livePrices.goldPerGram21 = window.livePrices.goldPerGram24 * (21 / 24);
+            window.livePrices.goldPerGram18 = window.livePrices.goldPerGram24 * (18 / 24);
+            window.livePrices.silverPerGram = silverPerGramUSD * window.livePrices.usdToEGP;
+        }
+        function refreshPriceDisplays() {
+            document.getElementById('display_gold_24').textContent = window.livePrices.goldPerGram24.toFixed(2);
+            document.getElementById('display_gold_21').textContent = window.livePrices.goldPerGram21.toFixed(2);
+            document.getElementById('display_gold_18').textContent = window.livePrices.goldPerGram18.toFixed(2);
+            document.getElementById('display_silver').textContent = window.livePrices.silverPerGram.toFixed(2);
+            document.getElementById('lastPriceUpdateInfo').textContent = `آخر تحديث: ${window.livePrices.lastUpdate ? window.livePrices.lastUpdate.toLocaleString('ar-EG') : 'غير محدد'}`;
+            document.getElementById('manual_usd_rate').value = window.livePrices.usdToEGP.toFixed(2);
+            document.getElementById('manual_gold_ounce').value = window.livePrices.goldOunce.toFixed(2);
+            document.getElementById('manual_silver_ounce').value = window.livePrices.silverOunce.toFixed(2);
+        }
+        function autoUpdateAllAssetPrices() {
+            let changed = false;
+            window.appData.savings.forEach((item) => {
+                if (item.assetType === 'gold') {
+                    let karat = parseInt(item.karat) || 24;
+                    let pricePerGram = getLivePriceForGold(karat);
+                    if (Math.abs((parseFloat(item.currentPricePerGram) || 0) - pricePerGram) > 0.001) { item.currentPricePerGram = pricePerGram; changed = true; }
+                } else if (item.assetType === 'silver') {
+                    if (Math.abs((parseFloat(item.currentPricePerGram) || 0) - window.livePrices.silverPerGram) > 0.001) { item.currentPricePerGram = window.livePrices.silverPerGram; changed = true; }
+                }
+            });
+            if (changed) { backupDataLocally(); renderAllModulesTables(); calculateFinanceReport(); calculateGlobalOverview(); }
+        }
+        function getLivePriceForGold(karat) {
+            const k = parseInt(karat) || 24;
+            if (k === 24) return window.livePrices.goldPerGram24;
+            if (k === 21) return window.livePrices.goldPerGram21;
+            if (k === 18) return window.livePrices.goldPerGram18;
+            return window.livePrices.goldPerGram24 * (k / 24);
+        }
+        async function fetchLivePrices() {
+            const btn = document.getElementById('refreshPriceBtn');
+            if (btn) btn.disabled = true;
+            try {
+                let usdRate = parseFloat(document.getElementById('manual_usd_rate').value) || 48.00;
+                let goldOunce = parseFloat(document.getElementById('manual_gold_ounce').value) || 1950.00;
+                let silverOunce = parseFloat(document.getElementById('manual_silver_ounce').value) || 25.00;
+                try { const res = await fetch('https://api.exchangerate-api.com/v4/latest/USD'); if (res.ok) { const data = await res.json(); if (data.rates && data.rates.EGP) usdRate = data.rates.EGP; } } catch (e) {}
+                try { const res = await fetch('https://api.gold-api.com/price/XAU'); if (res.ok) { const data = await res.json(); if (data.price) goldOunce = data.price; } } catch (e) {}
+                try { const res = await fetch('https://api.gold-api.com/price/XAG'); if (res.ok) { const data = await res.json(); if (data.price) silverOunce = data.price; } } catch (e) {}
+                window.livePrices.usdToEGP = usdRate; window.livePrices.goldOunce = goldOunce; window.livePrices.silverOunce = silverOunce;
+                recalcLivePriceDerivatives(); window.livePrices.lastUpdate = new Date();
+                refreshPriceDisplays(); localStorage.setItem('egyup_live_prices', JSON.stringify(window.livePrices));
+                autoUpdateAllAssetPrices(); showCustomAlert('✅ تم تحديث الأسعار وتحديث الأصول تلقائياً!', 'تحديث');
+            } catch (err) { console.error(err); showCustomAlert('⚠️ حدث خطأ، تم استخدام القيم اليدوية.', 'خطأ'); }
+            finally { if (btn) btn.disabled = false; }
+        }
+        window.fetchLivePrices = fetchLivePrices;
+
+        function updateManualRate() {
+            window.livePrices.usdToEGP = parseFloat(document.getElementById('manual_usd_rate').value) || 48.00;
+            window.livePrices.goldOunce = parseFloat(document.getElementById('manual_gold_ounce').value) || 1950.00;
+            window.livePrices.silverOunce = parseFloat(document.getElementById('manual_silver_ounce').value) || 25.00;
+            recalcLivePriceDerivatives(); window.livePrices.lastUpdate = new Date();
+            refreshPriceDisplays(); localStorage.setItem('egyup_live_prices', JSON.stringify(window.livePrices));
+            autoUpdateAllAssetPrices();
+        }
+        window.updateManualRate = updateManualRate;
+
+        // ======== إدارة الحساب ========
+        function copyMyCloudId() {
+            const field = document.getElementById('myCloudIdField');
+            if (field) { field.select(); field.setSelectionRange(0, 99999); document.execCommand('copy'); showCustomAlert('✅ تم نسخ الكود!', 'نسخ'); }
+        }
+        window.copyMyCloudId = copyMyCloudId;
+
+        function connectToCustomCloudId() {
+            const input = document.getElementById('targetCloudIdInput');
+            if (!input) return;
+            const targetId = input.value.trim();
+            if (!targetId) { showCustomAlert('⚠️ أدخل كود صحيح.', 'خطأ'); return; }
+            showCustomConfirm(`ربط الحساب بـ (${targetId})؟`, () => { localStorage.setItem('egyup_custom_user_id', targetId); showCustomAlert('✅ سيتم إعادة التحميل.', 'ربط'); setTimeout(() => window.location.reload(), 1500); });
+        }
+        window.connectToCustomCloudId = connectToCustomCloudId;
+
+        function showCloudSyncModal() {
+            const modalEl = document.getElementById('cloudModal');
+            if (modalEl) new bootstrap.Modal(modalEl).show();
+        }
+        window.showCloudSyncModal = showCloudSyncModal;
+
+        function updateWorkspaceMeta() {
+            if (window.userRole !== 'Owner') { showCustomAlert('فقط المالك.', 'صلاحية'); return; }
+            window.workspaceMeta.name = document.getElementById('set_workspace_name').value.trim() || "Egyup Cloud System";
+            window.workspaceMeta.currency = document.getElementById('set_currency_symbol').value.trim() || "ج";
+            window.workspaceMeta.alertDays = parseInt(document.getElementById('set_alert_days').value) || 3;
+            window.workspaceMeta.emergencyMonths = parseInt(document.getElementById('set_emergency_months').value) || 6;
+            window.workspaceMeta.maxDti = parseInt(document.getElementById('set_max_dti').value) || 40;
+            document.getElementById('workspaceTitleDisplay').textContent = window.workspaceMeta.name;
+            if (window.saveWorkspaceConfigToCloud) window.saveWorkspaceConfigToCloud();
+            calculateFinanceReport(); calculateGlobalOverview(); renderSmartAlertsPanel();
+        }
+        window.updateWorkspaceMeta = updateWorkspaceMeta;
+
+        // ======== التقارير (المُحدثة) ========
         let activeView = 'monthly';
-        let chartInstanceBar = null,
-            chartInstanceDoughnut = null,
-            chartInstanceNetWorth = null;
-        let notificationsEnabled = false;
-        let notificationInterval = null;
+        let chartInstanceBar = null, chartInstanceDoughnut = null, chartInstanceNetWorth = null;
+        window.notificationsEnabled = false;
+        window.notificationInterval = null;
 
         function changeDashboardView(view) {
             activeView = view;
@@ -1820,12 +1957,9 @@
         window.changeDashboardView = changeDashboardView;
 
         function destroyAllCharts() {
-            if (chartInstanceBar) { chartInstanceBar.destroy();
-                chartInstanceBar = null; }
-            if (chartInstanceDoughnut) { chartInstanceDoughnut.destroy();
-                chartInstanceDoughnut = null; }
-            if (chartInstanceNetWorth) { chartInstanceNetWorth.destroy();
-                chartInstanceNetWorth = null; }
+            if (chartInstanceBar) { chartInstanceBar.destroy(); chartInstanceBar = null; }
+            if (chartInstanceDoughnut) { chartInstanceDoughnut.destroy(); chartInstanceDoughnut = null; }
+            if (chartInstanceNetWorth) { chartInstanceNetWorth.destroy(); chartInstanceNetWorth = null; }
         }
 
         function calculateFinanceReport() {
@@ -1834,11 +1968,7 @@
             if (!filterMonthSelect || !filterYearInput) return;
             let selMonth = parseInt(filterMonthSelect.value);
             let selYear = parseInt(filterYearInput.value);
-            let totalIn = 0,
-                totalOutInstallments = 0,
-                totalOutRecurring = 0,
-                totalOutCards = 0,
-                totalOutScheduled = 0;
+            let totalIn = 0, totalOutInstallments = 0, totalOutRecurring = 0, totalOutCards = 0, totalOutScheduled = 0;
             let tableBody = document.querySelector('#dueTable tbody');
             if (!tableBody) return;
             tableBody.innerHTML = '';
@@ -1846,33 +1976,59 @@
             if (alertBox) alertBox.innerHTML = '';
             let todayDay = new Date().getDate();
 
+            const groupedDues = {};
+
+            function addGroupedDue(groupKey, groupLabel, detail, date, amount, status) {
+                if (!groupedDues[groupKey]) {
+                    groupedDues[groupKey] = { label: groupLabel, total: 0, items: [], minDate: null };
+                }
+                groupedDues[groupKey].total += amount;
+                groupedDues[groupKey].items.push({ detail, date, amount, status });
+                if (!groupedDues[groupKey].minDate || date < groupedDues[groupKey].minDate) {
+                    groupedDues[groupKey].minDate = date;
+                }
+            }
+
             if (activeView === 'monthly') {
                 window.appData.income.forEach(item => totalIn += parseFloat(item.amount) || 0);
                 window.appData.installments.forEach(item => {
-                    let total = parseInt(item.totalCount) || 0,
-                        monthly = parseFloat(item.monthlyAmount) || 0;
+                    let total = parseInt(item.totalCount) || 0, monthly = parseFloat(item.monthlyAmount) || 0;
                     for (let i = 0; i < total; i++) {
                         let due = new Date(addMonthsToDateStr(item.startDate, i));
                         if (due.getMonth() + 1 === selMonth && due.getFullYear() === selYear) {
                             totalOutInstallments += monthly;
                             let status = getDueStatus(due);
-                            tableBody.innerHTML +=
-                                `<tr><td><span class="badge bg-danger">قسط</span></td><td><b>${item.entity}</b> (${i+1}/${total})</td><td>${convertToLocalDate(due)}</td><td>${monthly.toLocaleString()} ${getCurrency()}</td><td><span class="badge bg-${status.class}">${status.text}</span></td></tr>`;
+                            addGroupedDue(`installment_${item.entity}`, `📋 ${item.entity}`, `${item.entity} (${i+1}/${total})`, due, monthly, status);
                         }
                     }
                 });
+                // 🔧 إصلاح: حساب المصروفات الدورية مباشرة داخل الشهر المختار
                 window.appData.recurring.forEach(item => {
                     let amt = parseFloat(item.amount) || 0;
-                    let due = getNextDateForSpecificDay(item.day);
+                    const expenseType = item.expenseType || 'recurring';
+                    let due;
+                    if (expenseType === 'one-time') {
+                        due = new Date(item.dueDate);
+                    } else {
+                        // تحديد تاريخ الاستحقاق في الشهر/السنة المحددين
+                        const day = parseInt(item.day);
+                        const lastDayOfMonth = new Date(selYear, selMonth, 0).getDate(); // selMonth هنا 1-12 لكن الدالة تحتاج 0-11، new Date(yr, monthIndex, 0) يعطي آخر يوم في الشهر السابق لذا selMonth هو الشهر الصحيح بالفعل (1-12) ويمثل الشهر التالي، لكننا نريد آخر يوم في selMonth. الطريقة الصحيحة: new Date(selYear, selMonth, 0) حيث selMonth هو الشهر (1-12) فإذا كان selMonth=8 نمرر 8 كشهر index وهو سبتمبر (0-indexed) ونطلب اليوم 0 يعطي آخر يوم في أغسطس. لذا يجب أن نمرر selMonth كما هو لأنه من 1-12 وعند استخدامه كـ monthIndex في Date فإنه يعطي الشهر التالي. لتجنب الالتباس: let lastDay = new Date(selYear, selMonth, 0).getDate(); لأن selMonth مثلاً 8 يعني شهر سبتمبر (index 8) واليوم 0 يعطي آخر يوم في أغسطس (الشهر المطلوب). لكن الأفضل: let lastDay = new Date(selYear, selMonth, 0).getDate(); حيث selMonth هو 1-12، إذا مررنا selMonth=8 فسيكون monthIndex=8 (سبتمبر) واليوم 0 -> 31 أغسطس، وهو المطلوب. لكن selMonth هنا هو الشهر المطلوب، لذا نحتاج آخر يوم في ذلك الشهر. الطريقة المضمونة: new Date(selYear, selMonth, 0).getDate() تعمل لأن الشهر selMonth (1-12) يعطي الشهر التالي في الفهرس، لذا آخر يوم من الشهر المطلوب هو اليوم 0 من الشهر التالي. مثال: selMonth=8 (أغسطس)، new Date(2026, 8, 0) -> 31 يوليو؟ لا! new Date(year, monthIndex, day) حيث monthIndex 0-11. إذا أعطيت 8 فهو سبتمبر. اليوم 0 من سبتمبر يعطي آخر يوم في أغسطس. صحيح. إذن new Date(selYear, selMonth, 0).getDate() يعطي آخر يوم في الشهر selMonth. تمام.
+                        const lastDay = new Date(selYear, selMonth, 0).getDate();
+                        const dueDay = Math.min(day, lastDay);
+                        due = new Date(selYear, selMonth - 1, dueDay); // شهر selMonth-1 لأن Date يستخدم 0-11
+                    }
+                    // التحقق من أن التاريخ يقع في الشهر المطلوب (يجب أن يكون كذلك تلقائياً)
                     if (due.getMonth() + 1 === selMonth && due.getFullYear() === selYear) {
                         totalOutRecurring += amt;
                         let status = getDueStatus(due);
-                        tableBody.innerHTML +=
-                            `<tr><td><span class="badge bg-info">مصروف</span></td><td>${item.category}</td><td>${convertToLocalDate(due)}</td><td>${amt.toLocaleString()} ${getCurrency()}</td><td><span class="badge bg-${status.class}">${status.text}</span></td></tr>`;
+                        addGroupedDue(`expense_${item.category}`, `🧾 ${item.category}`, item.category, due, amt, status);
                     }
-                    if (parseInt(item.day) === todayDay && alertBox) {
-                        alertBox.innerHTML +=
-                            `<div class="today-alert shadow-sm" style="border-right:4px solid var(--warning);background:var(--warning-soft);padding:14px 18px;border-radius:var(--radius-md);margin-bottom:16px;">💡 استحقاق اليوم: <b>${item.category}</b> بقيمة <b>${amt.toLocaleString()} ${getCurrency()}</b></div>`;
+                    // تنبيه اليوم للدوري والمرة الواحدة
+                    if (expenseType === 'recurring' && parseInt(item.day) === todayDay && alertBox) {
+                        alertBox.innerHTML += `<div class="today-alert shadow-sm" style="border-right:4px solid var(--warning);background:var(--warning-soft);padding:14px 18px;border-radius:var(--radius-md);margin-bottom:16px;">💡 استحقاق اليوم: <b>${item.category}</b> بقيمة <b>${amt.toLocaleString()} ${getCurrency()}</b></div>`;
+                    }
+                    if (expenseType === 'one-time' && due.toDateString() === new Date().toDateString() && alertBox) {
+                        alertBox.innerHTML += `<div class="today-alert shadow-sm" style="border-right:4px solid var(--danger);background:var(--danger-soft);padding:14px 18px;border-radius:var(--radius-md);margin-bottom:16px;">🔴 مصروف اليوم (مرة واحدة): <b>${item.category}</b> بقيمة <b>${amt.toLocaleString()} ${getCurrency()}</b></div>`;
                     }
                 });
                 window.appData.cards.forEach(item => {
@@ -1881,8 +2037,7 @@
                     if (due.getMonth() + 1 === selMonth && due.getFullYear() === selYear) {
                         totalOutCards += amt;
                         let status = getDueStatus(due);
-                        tableBody.innerHTML +=
-                            `<tr><td><span class="badge bg-warning text-dark">كارت</span></td><td>${item.bank} - ${item.cardName}</td><td>${convertToLocalDate(due)}</td><td>${amt.toLocaleString()} ${getCurrency()}</td><td><span class="badge bg-${status.class}">${status.text}</span></td></tr>`;
+                        addGroupedDue(`card_${item.bank}`, `💳 ${item.bank}`, `${item.bank} - ${item.cardName}`, due, amt, status);
                     }
                 });
                 window.appData.scheduledDebts.forEach(item => {
@@ -1891,16 +2046,21 @@
                     if (due.getMonth() + 1 === selMonth && due.getFullYear() === selYear) {
                         totalOutScheduled += amt;
                         let status = getDueStatus(due);
-                        tableBody.innerHTML +=
-                            `<tr><td><span class="badge bg-dark">دين</span></td><td>${item.description}</td><td>${convertToLocalDate(due)}</td><td>${amt.toLocaleString()} ${getCurrency()}</td><td><span class="badge bg-${status.class}">${status.text}</span></td></tr>`;
+                        addGroupedDue(`debt_${item.description}`, `📌 ${item.description}`, item.description, due, amt, status);
                     }
                 });
             } else {
                 window.appData.income.forEach(item => totalIn += (parseFloat(item.amount) || 0) * 12);
-                window.appData.recurring.forEach(item => totalOutRecurring += (parseFloat(item.amount) || 0) * 12);
+                window.appData.recurring.forEach(item => {
+                    if ((item.expenseType || 'recurring') === 'recurring') {
+                        totalOutRecurring += (parseFloat(item.amount) || 0) * 12;
+                    } else {
+                        const due = new Date(item.dueDate);
+                        if (due.getFullYear() === selYear) totalOutRecurring += parseFloat(item.amount) || 0;
+                    }
+                });
                 window.appData.installments.forEach(item => {
-                    let total = parseInt(item.totalCount) || 0,
-                        monthly = parseFloat(item.monthlyAmount) || 0;
+                    let total = parseInt(item.totalCount) || 0, monthly = parseFloat(item.monthlyAmount) || 0;
                     for (let i = 0; i < total; i++) {
                         let due = new Date(addMonthsToDateStr(item.startDate, i));
                         if (due.getFullYear() === selYear) totalOutInstallments += monthly;
@@ -1917,6 +2077,24 @@
                     if (due.getFullYear() === selYear) totalOutScheduled += amt;
                 });
             }
+
+            if (activeView === 'monthly') {
+                const groupKeys = Object.keys(groupedDues).sort();
+                if (groupKeys.length === 0) {
+                    tableBody.innerHTML = `<tr><td colspan="5" class="text-center text-muted">لا توجد التزامات هذه الفترة.</td></tr>`;
+                } else {
+                    groupKeys.forEach(key => {
+                        const group = groupedDues[key];
+                        tableBody.innerHTML += `<tr class="due-table-group-header"><td colspan="5" style="background:var(--bg-secondary);"><i class="bi bi-folder-fill me-2"></i> ${group.label} <span class="badge bg-primary ms-2">${group.total.toLocaleString()} ${getCurrency()}</span></td></tr>`;
+                        group.items.forEach(item => {
+                            tableBody.innerHTML += `<tr><td></td><td>${item.detail}</td><td>${convertToLocalDate(item.date)}</td><td class="fw-bold">${item.amount.toLocaleString()} ${getCurrency()}</td><td><span class="badge bg-${item.status.class}">${item.status.text}</span></td></tr>`;
+                        });
+                    });
+                }
+            } else {
+                tableBody.innerHTML = `<tr><td colspan="5" class="text-center text-muted">العرض السنوي يظهر في الإحصائيات أعلاه.</td></tr>`;
+            }
+
             let totalOutAll = totalOutInstallments + totalOutRecurring + totalOutCards + totalOutScheduled;
             let netSavings = totalIn - totalOutAll;
 
@@ -1927,21 +2105,18 @@
                 <div class="col-md-3 col-6"><div class="glass-card text-center border-info"><h6 style="color:var(--info);">🧾 المصروفات</h6><h4 class="fw-bold" style="color:var(--info);">${totalOutRecurring.toLocaleString()} ${getCurrency()}</h4></div></div>
                 <div class="col-12"><div class="glass-card text-center ${netSavings>=0?'border-primary':'border-dark'}"><h5>💵 صافي السيولة</h5><h3 class="fw-bold" style="color:${netSavings>=0?'var(--accent)':'var(--danger)'};">${netSavings.toLocaleString()} ${getCurrency()}</h3>${netSavings>0?`<button class="btn btn-sm btn-success mt-2 write-action" onclick="quickSaveSurplus(${netSavings})"><i class="bi bi-safe2"></i> إيداع الفائض</button>`:''}</div></div>`;
 
-            if (tableBody.innerHTML === '') tableBody.innerHTML =
-                `<tr><td colspan="5" class="text-center text-muted">لا توجد التزامات.</td></tr>`;
-
             buildChartsLive(totalIn, totalOutAll, totalOutInstallments, totalOutRecurring, totalOutCards + totalOutScheduled);
             buildNetWorthChart();
 
             let grandTotalAssets = 0;
             window.appData.savings.forEach(item => grandTotalAssets += getAssetFinancialValue(item));
             runDynamicFinancialDiagnostic(totalIn, totalOutAll, grandTotalAssets);
+            renderSmartAlertsPanel();
         }
         window.calculateFinanceReport = calculateFinanceReport;
 
         function getDueStatus(dueDate) {
-            let due = new Date(dueDate);
-            due.setHours(0, 0, 0, 0);
+            let due = new Date(dueDate); due.setHours(0,0,0,0);
             let diff = calculateDaysLeft(due);
             if (diff < 0) return { text: 'متأخر', class: 'danger' };
             if (diff === 0) return { text: 'اليوم', class: 'warning' };
@@ -1951,8 +2126,7 @@
 
         function quickSaveSurplus(amount) {
             if (window.userRole === 'Viewer') { showCustomAlert('صلاحية قراءة فقط.', 'خطأ'); return; }
-            showCustomConfirm(`تحويل ${amount.toLocaleString()} ${getCurrency()} إلى وعاء ادخار؟`, () => showFormModal(
-                'savings'));
+            showCustomConfirm(`تحويل ${amount.toLocaleString()} ${getCurrency()} إلى وعاء ادخار؟`, () => showFormModal('savings'));
         }
         window.quickSaveSurplus = quickSaveSurplus;
 
@@ -1961,38 +2135,22 @@
             if (!container) return;
             const dti = totalIncome > 0 ? Math.round((totalDebts / totalIncome) * 100) : (totalDebts > 0 ? 100 : 0);
             const targetDti = window.workspaceMeta.maxDti || 40;
-            let dtiColor = 'var(--success)',
-                dtiIcon = 'bi-check-circle-fill',
-                dtiBg = 'var(--success-soft)';
-            if (dti > targetDti) { dtiColor = 'var(--danger)';
-                dtiIcon = 'bi-exclamation-triangle-fill';
-                dtiBg = 'var(--danger-soft)'; } else if (dti > targetDti * 0.75) { dtiColor = '#e0a800';
-                dtiIcon = 'bi-exclamation-circle-fill';
-                dtiBg = 'var(--warning-soft)'; }
+            let dtiColor = 'var(--success)', dtiIcon = 'bi-check-circle-fill', dtiBg = 'var(--success-soft)';
+            if (dti > targetDti) { dtiColor = 'var(--danger)'; dtiIcon = 'bi-exclamation-triangle-fill'; dtiBg = 'var(--danger-soft)'; }
+            else if (dti > targetDti * 0.75) { dtiColor = '#e0a800'; dtiIcon = 'bi-exclamation-circle-fill'; dtiBg = 'var(--warning-soft)'; }
 
             let monthlyFixedExpenses = 0;
-            window.appData.installments.forEach(i => {
-                if ((parseInt(i.paidCount) || 0) < (parseInt(i.totalCount) || 0)) monthlyFixedExpenses +=
-                    parseFloat(i.monthlyAmount) || 0;
+            window.appData.installments.forEach(i => { if ((parseInt(i.paidCount)||0) < (parseInt(i.totalCount)||0)) monthlyFixedExpenses += parseFloat(i.monthlyAmount)||0; });
+            window.appData.recurring.forEach(r => {
+                if ((r.expenseType || 'recurring') === 'recurring') monthlyFixedExpenses += parseFloat(r.amount)||0;
             });
-            window.appData.recurring.forEach(r => monthlyFixedExpenses += parseFloat(r.amount) || 0);
 
             const emergencyFundMonthsTarget = window.workspaceMeta.emergencyMonths || 6;
-            const monthsCovered = monthlyFixedExpenses > 0 ? Math.round((totalAssets / monthlyFixedExpenses) * 10) / 10 :
-                '∞';
-            let emergencyColor = 'var(--success)',
-                emergencyIcon = 'bi-shield-fill-check',
-                emergencyBg = 'var(--success-soft)',
-                emergencyText = 'ممتاز ✅';
+            const monthsCovered = monthlyFixedExpenses > 0 ? Math.round((totalAssets / monthlyFixedExpenses) * 10) / 10 : '∞';
+            let emergencyColor = 'var(--success)', emergencyIcon = 'bi-shield-fill-check', emergencyBg = 'var(--success-soft)', emergencyText = 'ممتاز ✅';
             if (monthlyFixedExpenses > 0) {
-                if (monthsCovered < emergencyFundMonthsTarget / 2) { emergencyColor = 'var(--danger)';
-                    emergencyIcon = 'bi-shield-slash-fill';
-                    emergencyBg = 'var(--danger-soft)';
-                    emergencyText = 'حرج 🚨'; } else if (monthsCovered < emergencyFundMonthsTarget) { emergencyColor =
-                        '#e0a800';
-                    emergencyIcon = 'bi-shield-exclamation';
-                    emergencyBg = 'var(--warning-soft)';
-                    emergencyText = 'مقبول ⚠️'; }
+                if (monthsCovered < emergencyFundMonthsTarget / 2) { emergencyColor = 'var(--danger)'; emergencyIcon = 'bi-shield-slash-fill'; emergencyBg = 'var(--danger-soft)'; emergencyText = 'حرج 🚨'; }
+                else if (monthsCovered < emergencyFundMonthsTarget) { emergencyColor = '#e0a800'; emergencyIcon = 'bi-shield-exclamation'; emergencyBg = 'var(--warning-soft)'; emergencyText = 'مقبول ⚠️'; }
             }
 
             let netWorth = totalAssets - totalDebts;
@@ -2002,68 +2160,22 @@
 
             container.innerHTML = `
                 <div class="diagnostic-grid">
-                    <div class="diagnostic-card" style="border-right:4px solid ${dtiColor};">
-                        <div class="diag-icon" style="color:${dtiColor};"><i class="bi ${dtiIcon}"></i></div>
-                        <div class="diag-value" style="color:${dtiColor};">${dti}%</div>
-                        <div class="diag-label">مؤشر DTI</div>
-                        <div class="diag-sub">الحد الأقصى: ${targetDti}%</div>
-                        <div class="diagnostic-alert-row" style="background:${dtiBg};color:${dtiColor};">
-                            <i class="bi ${dtiIcon}"></i> ${dti > targetDti ? 'خطر – تجاوزت الحد' : (dti > targetDti*0.75 ? 'حذر – تقترب من الحد' : 'آمن – ضمن الحدود')}
-                        </div>
-                    </div>
-                    <div class="diagnostic-card" style="border-right:4px solid ${emergencyColor};">
-                        <div class="diag-icon" style="color:${emergencyColor};"><i class="bi ${emergencyIcon}"></i></div>
-                        <div class="diag-value" style="color:${emergencyColor};">${typeof monthsCovered === 'number' ? monthsCovered + ' شهر' : monthsCovered}</div>
-                        <div class="diag-label">صندوق الطوارئ</div>
-                        <div class="diag-sub">المستهدف: ${emergencyFundMonthsTarget} شهور</div>
-                        <div class="diagnostic-alert-row" style="background:${emergencyBg};color:${emergencyColor};">
-                            <i class="bi ${emergencyIcon}"></i> ${emergencyText} – الأصول: ${totalAssets.toLocaleString()} ${getCurrency()}
-                        </div>
-                    </div>
-                    <div class="diagnostic-card" style="border-right:4px solid ${netWorthColor};">
-                        <div class="diag-icon" style="color:${netWorthColor};"><i class="bi ${netWorthIcon}"></i></div>
-                        <div class="diag-value" style="color:${netWorthColor};">${netWorth.toLocaleString()} ${getCurrency()}</div>
-                        <div class="diag-label">صافي الثروة</div>
-                        <div class="diag-sub">الأصول − الالتزامات</div>
-                        <div class="diagnostic-alert-row" style="background:${netWorthBg};color:${netWorthColor};">
-                            <i class="bi ${netWorthIcon}"></i> ${netWorth>=0 ? 'وضع مالي إيجابي' : 'الالتزامات تتجاوز الأصول'}
-                        </div>
-                    </div>
-                    <div class="diagnostic-card" style="border-right:4px solid var(--info);">
-                        <div class="diag-icon" style="color:var(--info);"><i class="bi bi-cash-coin"></i></div>
-                        <div class="diag-value" style="color:var(--info);">${monthlyFixedExpenses.toLocaleString()} ${getCurrency()}</div>
-                        <div class="diag-label">المصروفات الشهرية الثابتة</div>
-                        <div class="diag-sub">أقساط + مصروفات دورية</div>
-                        <div class="diagnostic-alert-row" style="background:var(--info-soft);color:var(--info);">
-                            <i class="bi bi-info-circle-fill"></i> الدخل الشهري: ${totalIncome.toLocaleString()} ${getCurrency()}
-                        </div>
-                    </div>
+                    <div class="diagnostic-card" style="border-right:4px solid ${dtiColor};"><div class="diag-icon" style="color:${dtiColor};"><i class="bi ${dtiIcon}"></i></div><div class="diag-value" style="color:${dtiColor};">${dti}%</div><div class="diag-label">مؤشر DTI</div><div class="diag-sub">الحد الأقصى: ${targetDti}%</div><div class="diagnostic-alert-row" style="background:${dtiBg};color:${dtiColor};"><i class="bi ${dtiIcon}"></i> ${dti > targetDti ? 'خطر – تجاوزت الحد' : (dti > targetDti*0.75 ? 'حذر – تقترب من الحد' : 'آمن – ضمن الحدود')}</div></div>
+                    <div class="diagnostic-card" style="border-right:4px solid ${emergencyColor};"><div class="diag-icon" style="color:${emergencyColor};"><i class="bi ${emergencyIcon}"></i></div><div class="diag-value" style="color:${emergencyColor};">${typeof monthsCovered === 'number' ? monthsCovered + ' شهر' : monthsCovered}</div><div class="diag-label">صندوق الطوارئ</div><div class="diag-sub">المستهدف: ${emergencyFundMonthsTarget} شهور</div><div class="diagnostic-alert-row" style="background:${emergencyBg};color:${emergencyColor};"><i class="bi ${emergencyIcon}"></i> ${emergencyText} – الأصول: ${totalAssets.toLocaleString()} ${getCurrency()}</div></div>
+                    <div class="diagnostic-card" style="border-right:4px solid ${netWorthColor};"><div class="diag-icon" style="color:${netWorthColor};"><i class="bi ${netWorthIcon}"></i></div><div class="diag-value" style="color:${netWorthColor};">${netWorth.toLocaleString()} ${getCurrency()}</div><div class="diag-label">صافي الثروة</div><div class="diag-sub">الأصول − الالتزامات</div><div class="diagnostic-alert-row" style="background:${netWorthBg};color:${netWorthColor};"><i class="bi ${netWorthIcon}"></i> ${netWorth>=0 ? 'وضع مالي إيجابي' : 'الالتزامات تتجاوز الأصول'}</div></div>
+                    <div class="diagnostic-card" style="border-right:4px solid var(--info);"><div class="diag-icon" style="color:var(--info);"><i class="bi bi-cash-coin"></i></div><div class="diag-value" style="color:var(--info);">${monthlyFixedExpenses.toLocaleString()} ${getCurrency()}</div><div class="diag-label">المصروفات الشهرية الثابتة</div><div class="diag-sub">أقساط + مصروفات دورية</div><div class="diagnostic-alert-row" style="background:var(--info-soft);color:var(--info);"><i class="bi bi-info-circle-fill"></i> الدخل الشهري: ${totalIncome.toLocaleString()} ${getCurrency()}</div></div>
                 </div>`;
         }
 
         function buildChartsLive(income, outAll, inst, rec, crd) {
-            let ctxBar = document.getElementById('barChart'),
-                ctxDoughnut = document.getElementById('doughnutChart');
+            let ctxBar = document.getElementById('barChart'), ctxDoughnut = document.getElementById('doughnutChart');
             if (!ctxBar || !ctxDoughnut) return;
             let isDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
             let labelColor = isDark ? '#e8e6f0' : '#2d2b32';
             if (chartInstanceBar) chartInstanceBar.destroy();
             if (chartInstanceDoughnut) chartInstanceDoughnut.destroy();
-            chartInstanceBar = new Chart(ctxBar, {
-                type: 'bar',
-                data: { labels: ['الدخل', 'الالتزامات'], datasets: [{ data: [income, outAll],
-                        backgroundColor: ['#00b894', '#e17055'], borderRadius: 8 }] },
-                options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { ticks: { color: labelColor } },
-                        x: { ticks: { color: labelColor } } } }
-            });
-            chartInstanceDoughnut = new Chart(ctxDoughnut, {
-                type: 'doughnut',
-                data: { labels: ['الأقساط', 'المصروفات', 'البطاقات/الديون'], datasets: [{ data: [inst, rec,
-                        crd], backgroundColor: ['#6c5ce7', '#74b9ff', '#fdcb6e'],
-                        borderColor: isDark ? '#1a1825' : '#ffffff', borderWidth: 3 }] },
-                options: { responsive: true, cutout: '65%', plugins: { legend: { labels: { color: labelColor,
-                                font: { family: 'Cairo' } } } } }
-            });
+            chartInstanceBar = new Chart(ctxBar, { type: 'bar', data: { labels: ['الدخل', 'الالتزامات'], datasets: [{ data: [income, outAll], backgroundColor: ['#00b894', '#e17055'], borderRadius: 8 }] }, options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { ticks: { color: labelColor } }, x: { ticks: { color: labelColor } } } } });
+            chartInstanceDoughnut = new Chart(ctxDoughnut, { type: 'doughnut', data: { labels: ['الأقساط', 'المصروفات', 'البطاقات/الديون'], datasets: [{ data: [inst, rec, crd], backgroundColor: ['#6c5ce7', '#74b9ff', '#fdcb6e'], borderColor: isDark ? '#1a1825' : '#ffffff', borderWidth: 3 }] }, options: { responsive: true, cutout: '65%', plugins: { legend: { labels: { color: labelColor, font: { family: 'Cairo' } } } } } });
         }
 
         function buildNetWorthChart() {
@@ -2076,338 +2188,102 @@
                 let netWorth = 0;
                 window.appData.savings.forEach(item => netWorth += getAssetFinancialValue(item));
                 let totalDebt = 0;
-                window.appData.installments.forEach(item => {
-                    let ta = parseFloat(item.totalAmount) || 0,
-                        mo = parseFloat(item.monthlyAmount) || 0,
-                        pa = parseInt(item.paidCount) || 0;
-                    totalDebt += Math.max(0, ta - (mo * pa));
-                });
-                window.appData.cards.forEach(item => totalDebt += parseFloat(item.requiredAmount) || 0);
-                window.appData.scheduledDebts.forEach(item => totalDebt += parseFloat(item.amount) || 0);
-                let now = new Date();
-                let monthKey = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+                window.appData.installments.forEach(item => { let ta = parseFloat(item.totalAmount)||0, mo = parseFloat(item.monthlyAmount)||0, pa = parseInt(item.paidCount)||0; totalDebt += Math.max(0, ta - (mo*pa)); });
+                window.appData.cards.forEach(item => totalDebt += parseFloat(item.requiredAmount)||0);
+                window.appData.scheduledDebts.forEach(item => totalDebt += parseFloat(item.amount)||0);
+                let now = new Date(); let monthKey = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
                 history = [{ month: monthKey, value: netWorth - totalDebt }];
             }
             if (chartInstanceNetWorth) chartInstanceNetWorth.destroy();
-            chartInstanceNetWorth = new Chart(ctx, {
-                type: 'line',
-                data: { labels: history.map(h => h.month), datasets: [{ label: `صافي الثروة (${getCurrency()})`,
-                        data: history.map(h => h.value), borderColor: '#6c5ce7',
-                        backgroundColor: 'rgba(108,92,231,0.1)', tension: 0.4, fill: true,
-                        pointBackgroundColor: '#6c5ce7', pointBorderColor: '#fff', pointHoverRadius: 8,
-                        pointRadius: 5, borderWidth: 3 }] },
-                options: { responsive: true, plugins: { legend: { labels: { color: labelColor, font: { family: 'Cairo' } } } },
-                    scales: { y: { ticks: { color: labelColor }, grid: { color: isDark ? 'rgba(255,255,255,0.05)' :
-                                'rgba(0,0,0,0.04)' } }, x: { ticks: { color: labelColor },
-                        grid: { display: false } } } }
-            });
+            chartInstanceNetWorth = new Chart(ctx, { type: 'line', data: { labels: history.map(h => h.month), datasets: [{ label: `صافي الثروة (${getCurrency()})`, data: history.map(h => h.value), borderColor: '#6c5ce7', backgroundColor: 'rgba(108,92,231,0.1)', tension: 0.4, fill: true, pointBackgroundColor: '#6c5ce7', pointBorderColor: '#fff', pointHoverRadius: 8, pointRadius: 5, borderWidth: 3 }] }, options: { responsive: true, plugins: { legend: { labels: { color: labelColor, font: { family: 'Cairo' } } } }, scales: { y: { ticks: { color: labelColor }, grid: { color: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)' } }, x: { ticks: { color: labelColor }, grid: { display: false } } } } });
         }
 
         function calculateGlobalOverview() {
-            let grandTotalDebtOriginal = 0,
-                grandTotalDebtRemaining = 0,
-                grandTotalCardsDebt = 0,
-                grandTotalAssets = 0,
-                grandTotalScheduled = 0;
-            window.appData.installments.forEach(item => {
-                let ta = parseFloat(item.totalAmount) || 0,
-                    mo = parseFloat(item.monthlyAmount) || 0,
-                    pa = parseInt(item.paidCount) || 0;
-                grandTotalDebtOriginal += ta;
-                grandTotalDebtRemaining += Math.max(0, ta - (mo * pa));
-            });
-            window.appData.cards.forEach(item => grandTotalCardsDebt += parseFloat(item.requiredAmount) || 0);
-            window.appData.scheduledDebts.forEach(item => grandTotalScheduled += parseFloat(item.amount) || 0);
-            let totalWhatYouOwe = grandTotalDebtRemaining + grandTotalCardsDebt + grandTotalScheduled;
-            window.appData.savings.forEach(item => grandTotalAssets += getAssetFinancialValue(item));
-            let netWorth = grandTotalAssets - totalWhatYouOwe;
-            let totalDebtPaidSoFar = grandTotalDebtOriginal - grandTotalDebtRemaining;
-            let debtProgressPercent = grandTotalDebtOriginal > 0 ? Math.round((totalDebtPaidSoFar / grandTotalDebtOriginal) *
-                100) : 100;
-
-            document.getElementById('globalOverviewCards').innerHTML = `
+            let grandTotalDebtOriginal=0, grandTotalDebtRemaining=0, grandTotalCardsDebt=0, grandTotalAssets=0, grandTotalScheduled=0;
+            window.appData.installments.forEach(item => { let ta=parseFloat(item.totalAmount)||0, mo=parseFloat(item.monthlyAmount)||0, pa=parseInt(item.paidCount)||0; grandTotalDebtOriginal+=ta; grandTotalDebtRemaining+=Math.max(0, ta-(mo*pa)); });
+            window.appData.cards.forEach(item => grandTotalCardsDebt+=parseFloat(item.requiredAmount)||0);
+            window.appData.scheduledDebts.forEach(item => grandTotalScheduled+=parseFloat(item.amount)||0);
+            let totalWhatYouOwe=grandTotalDebtRemaining+grandTotalCardsDebt+grandTotalScheduled;
+            window.appData.savings.forEach(item => grandTotalAssets+=getAssetFinancialValue(item));
+            let netWorth=grandTotalAssets-totalWhatYouOwe;
+            let totalDebtPaidSoFar=grandTotalDebtOriginal-grandTotalDebtRemaining;
+            let debtProgressPercent=grandTotalDebtOriginal>0?Math.round((totalDebtPaidSoFar/grandTotalDebtOriginal)*100):100;
+            document.getElementById('globalOverviewCards').innerHTML=`
                 <div class="col-md-4"><div class="glass-card text-center border-success h-100"><h5 style="color:var(--success);">💰 الأصول</h5><h3 class="fw-bold" style="color:var(--success);">${grandTotalAssets.toLocaleString()} ${getCurrency()}</h3></div></div>
                 <div class="col-md-4"><div class="glass-card text-center border-danger h-100"><h5 style="color:var(--danger);">💸 الالتزامات</h5><h3 class="fw-bold" style="color:var(--danger);">${totalWhatYouOwe.toLocaleString()} ${getCurrency()}</h3></div></div>
                 <div class="col-md-4"><div class="glass-card text-center ${netWorth>=0?'border-primary':'border-dark'} h-100"><h5>⚖️ الصافي</h5><h2 class="fw-bold" style="color:${netWorth>=0?'var(--accent)':'var(--danger)'};">${netWorth.toLocaleString()} ${getCurrency()}</h2></div></div>`;
-
-            const pBar = document.getElementById('globalDebtProgressBar');
-            if (pBar) pBar.innerHTML =
-                `<div class="progress-bar bg-success progress-bar-striped progress-bar-animated" role="progressbar" style="width:${debtProgressPercent}%;border-radius:20px;">${debtProgressPercent}%</div>`;
-            const pText = document.getElementById('globalDebtProgressText');
-            if (pText) pText.innerHTML =
-                `سددت <b class="text-success">${totalDebtPaidSoFar.toLocaleString()} ${getCurrency()}</b> من أصل <b>${grandTotalDebtOriginal.toLocaleString()} ${getCurrency()}</b>. المتبقي: <b class="text-danger">${grandTotalDebtRemaining.toLocaleString()} ${getCurrency()}</b>`;
-
+            const pBar=document.getElementById('globalDebtProgressBar'); if(pBar) pBar.innerHTML=`<div class="progress-bar bg-success progress-bar-striped progress-bar-animated" role="progressbar" style="width:${debtProgressPercent}%;border-radius:20px;">${debtProgressPercent}%</div>`;
+            const pText=document.getElementById('globalDebtProgressText'); if(pText) pText.innerHTML=`سددت <b class="text-success">${totalDebtPaidSoFar.toLocaleString()} ${getCurrency()}</b> من أصل <b>${grandTotalDebtOriginal.toLocaleString()} ${getCurrency()}</b>. المتبقي: <b class="text-danger">${grandTotalDebtRemaining.toLocaleString()} ${getCurrency()}</b>`;
             updateNetWorthHistory();
         }
         window.calculateGlobalOverview = calculateGlobalOverview;
 
         function updateNetWorthHistory() {
-            let netWorth = 0;
-            window.appData.savings.forEach(item => netWorth += getAssetFinancialValue(item));
-            let totalDebt = 0;
-            window.appData.installments.forEach(item => {
-                let ta = parseFloat(item.totalAmount) || 0,
-                    mo = parseFloat(item.monthlyAmount) || 0,
-                    pa = parseInt(item.paidCount) || 0;
-                totalDebt += Math.max(0, ta - (mo * pa));
-            });
-            window.appData.cards.forEach(item => totalDebt += parseFloat(item.requiredAmount) || 0);
-            window.appData.scheduledDebts.forEach(item => totalDebt += parseFloat(item.amount) || 0);
-            let currentNet = netWorth - totalDebt;
-            let history = JSON.parse(localStorage.getItem('egyup_networth_history') || '[]');
-            let now = new Date();
-            let monthKey = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
-            let existing = history.find(h => h.month === monthKey);
-            if (existing) existing.value = currentNet;
-            else { history.push({ month: monthKey, value: currentNet }); if (history.length > 12) history.shift(); }
-            localStorage.setItem('egyup_networth_history', JSON.stringify(history));
+            let netWorth=0; window.appData.savings.forEach(item=>netWorth+=getAssetFinancialValue(item));
+            let totalDebt=0; window.appData.installments.forEach(item=>{let ta=parseFloat(item.totalAmount)||0,mo=parseFloat(item.monthlyAmount)||0,pa=parseInt(item.paidCount)||0; totalDebt+=Math.max(0,ta-(mo*pa));});
+            window.appData.cards.forEach(item=>totalDebt+=parseFloat(item.requiredAmount)||0);
+            window.appData.scheduledDebts.forEach(item=>totalDebt+=parseFloat(item.amount)||0);
+            let currentNet=netWorth-totalDebt;
+            let history=JSON.parse(localStorage.getItem('egyup_networth_history')||'[]');
+            let now=new Date(); let monthKey=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+            let existing=history.find(h=>h.month===monthKey); if(existing) existing.value=currentNet; else{history.push({month:monthKey,value:currentNet}); if(history.length>12) history.shift();}
+            localStorage.setItem('egyup_networth_history',JSON.stringify(history));
             buildNetWorthChart();
         }
 
-        // ======== التنبيهات والإشعارات ========
-        function showAutoAlerts() {
-            let now = new Date();
-            let todayDay = now.getDate();
-            let html = '';
-            let has = false;
-            const alertDaysLimit = window.workspaceMeta.alertDays || 3;
-
-            window.appData.installments.forEach(item => {
-                let total = parseInt(item.totalCount) || 0,
-                    paid = parseInt(item.paidCount) || 0,
-                    monthly = parseFloat(item.monthlyAmount) || 0;
-                for (let i = paid; i < total; i++) {
-                    let due = new Date(addMonthsToDateStr(item.startDate, i));
-                    let days = calculateDaysLeft(due);
-                    if (days >= 0 && days <= alertDaysLimit) {
-                        has = true;
-                        html +=
-                            `<div class="alert alert-warning py-2"><i class="bi bi-exclamation-triangle-fill"></i> قسط <b>${item.entity}</b> بقيمة <b>${monthly.toLocaleString()} ${getCurrency()}</b> ${days===0?'اليوم':'خلال '+days+' أيام'} (${convertToLocalDate(due)})</div>`;
-                    }
-                }
-            });
-            window.appData.cards.forEach(item => {
-                let due = calculateCreditCardDueDate(item.purchaseDate);
-                let days = calculateDaysLeft(due);
-                if (days >= 0 && days <= alertDaysLimit) {
-                    has = true;
-                    html +=
-                        `<div class="alert alert-danger py-2"><i class="bi bi-credit-card-fill"></i> كارت <b>${item.bank}</b> بقيمة <b>${parseFloat(item.requiredAmount).toLocaleString()} ${getCurrency()}</b> ${days===0?'اليوم':'خلال '+days+' أيام'} (${convertToLocalDate(due)})</div>`;
-                }
-            });
-            window.appData.recurring.forEach(item => {
-                if (parseInt(item.day) === todayDay) {
-                    has = true;
-                    html +=
-                        `<div class="alert alert-info py-2"><i class="bi bi-receipt"></i> مصروف دوري <b>${item.category}</b> بقيمة <b>${parseFloat(item.amount).toLocaleString()} ${getCurrency()}</b></div>`;
-                }
-            });
-            window.appData.scheduledDebts.forEach(item => {
-                let due = new Date(item.dueDate);
-                let days = calculateDaysLeft(due);
-                if (days >= 0 && days <= alertDaysLimit) {
-                    has = true;
-                    html +=
-                        `<div class="alert alert-dark py-2"><i class="bi bi-calendar-x"></i> دين <b>${item.description}</b> بقيمة <b>${parseFloat(item.amount).toLocaleString()} ${getCurrency()}</b> ${days===0?'اليوم':'خلال '+days+' أيام'} (${convertToLocalDate(due)})</div>`;
-                }
-            });
-
-            if (has) {
-                document.getElementById('alertsModalBody').innerHTML = html;
-                new bootstrap.Modal(document.getElementById('alertsModal')).show();
-            }
-        }
-        window.showAutoAlerts = showAutoAlerts;
-
-        function requestNotificationPermission() {
-            if (!('Notification' in window)) { showCustomAlert('المتصفح لا يدعم الإشعارات.'); return; }
-            if (Notification.permission === 'granted') {
-                notificationsEnabled = true;
-                showCustomAlert('الإشعارات مفعلة.', 'تم');
-                updateNotificationBadge();
-                startNotificationChecker();
-            } else if (Notification.permission === 'denied') {
-                showCustomAlert('ممنوعة من المتصفح.', 'خطأ');
-            } else {
-                Notification.requestPermission().then(permission => {
-                    if (permission === 'granted') {
-                        notificationsEnabled = true;
-                        showCustomAlert('تم التفعيل.', 'تم');
-                        updateNotificationBadge();
-                        startNotificationChecker();
-                    }
-                });
-            }
-        }
-        window.requestNotificationPermission = requestNotificationPermission;
-
-        function checkUpcomingDues() {
-            if (!notificationsEnabled && Notification.permission !== 'granted') return;
-            const alertDaysLimit = window.workspaceMeta.alertDays || 3;
-            const upcomingItems = [];
-
-            window.appData.installments.forEach(item => {
-                const total = parseInt(item.totalCount) || 0,
-                    paid = parseInt(item.paidCount) || 0,
-                    monthly = parseFloat(item.monthlyAmount) || 0;
-                for (let i = paid; i < total; i++) {
-                    const due = new Date(addMonthsToDateStr(item.startDate, i));
-                    const diff = calculateDaysLeft(due);
-                    if (diff >= 0 && diff <= alertDaysLimit) upcomingItems.push({ type: 'قسط', name: item.entity,
-                        amount: monthly });
-                }
-            });
-            window.appData.cards.forEach(item => {
-                const due = calculateCreditCardDueDate(item.purchaseDate);
-                const diff = calculateDaysLeft(due);
-                if (diff >= 0 && diff <= alertDaysLimit) upcomingItems.push({ type: 'بطاقة', name: `${item.bank} - ${item.cardName}`,
-                    amount: parseFloat(item.requiredAmount) || 0 });
-            });
-            window.appData.scheduledDebts.forEach(item => {
-                const due = new Date(item.dueDate);
-                const diff = calculateDaysLeft(due);
-                if (diff >= 0 && diff <= alertDaysLimit) upcomingItems.push({ type: 'دين', name: item.description,
-                    amount: parseFloat(item.amount) || 0 });
-            });
-
-            const badge = document.getElementById('notificationBadge');
-            if (badge) {
-                if (upcomingItems.length > 0) {
-                    badge.textContent = upcomingItems.length;
-                    badge.style.display = 'block';
-                } else {
-                    badge.style.display = 'none';
-                }
-            }
-
-            if (upcomingItems.length > 0 && notificationsEnabled) {
-                const totalAmount = upcomingItems.reduce((sum, item) => sum + item.amount, 0);
-                new Notification('📌 إشعار Egyup', {
-                    body: `لديك ${upcomingItems.length} التزامات بقيمة ${totalAmount.toLocaleString()} ${getCurrency()}.`,
-                    icon: 'https://i.ibb.co/9mj4x6NH/Chat-GPT-Image-26-2026-06-28-40.png',
-                    tag: 'egyup-dues',
-                    requireInteraction: true
-                });
-            }
-        }
-        window.checkUpcomingDues = checkUpcomingDues;
-
-        function startNotificationChecker() {
-            checkUpcomingDues();
-            if (notificationInterval) clearInterval(notificationInterval);
-            notificationInterval = setInterval(checkUpcomingDues, 900000);
-        }
-
-        function updateNotificationBadge() {
-            checkUpcomingDues();
-        }
-        window.updateNotificationBadge = updateNotificationBadge;
-
         // ======== المظهر ========
         function toggleTheme() {
-            let cur = document.documentElement.getAttribute('data-bs-theme');
-            let target = cur === 'dark' ? 'light' : 'dark';
-            document.documentElement.setAttribute('data-bs-theme', target);
-            document.getElementById('darkModeBtn').innerHTML = target === 'dark' ?
-                '<i class="bi bi-sun-fill text-warning"></i>' : '<i class="bi bi-moon-fill"></i>';
-            localStorage.setItem('egyup_theme_choice', target);
-            destroyAllCharts();
-            calculateFinanceReport();
-            calculateGlobalOverview();
+            let cur=document.documentElement.getAttribute('data-bs-theme'); let target=cur==='dark'?'light':'dark';
+            document.documentElement.setAttribute('data-bs-theme',target);
+            document.getElementById('darkModeBtn').innerHTML=target==='dark'?'<i class="bi bi-sun-fill text-warning"></i>':'<i class="bi bi-moon-fill"></i>';
+            localStorage.setItem('egyup_theme_choice',target);
+            destroyAllCharts(); calculateFinanceReport(); calculateGlobalOverview();
         }
         window.toggleTheme = toggleTheme;
 
         function startClock() {
-            setInterval(() => {
-                let el = document.getElementById('liveDateTime');
-                if (el) {
-                    let n = new Date();
-                    el.textContent = n.toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric',
-                        month: 'long', day: 'numeric' }) + ' | ' + n.toLocaleTimeString('ar-EG');
-                }
-            }, 1000);
+            setInterval(()=>{let el=document.getElementById('liveDateTime'); if(el){let n=new Date(); el.textContent=n.toLocaleDateString('ar-EG',{weekday:'long',year:'numeric',month:'long',day:'numeric'})+' | '+n.toLocaleTimeString('ar-EG');}},1000);
         }
 
         // ======== التهيئة ========
         function initializeApp() {
-            let now = new Date();
-            document.getElementById('filterMonth').value = now.getMonth() + 1;
-            document.getElementById('filterYear').value = now.getFullYear();
+            let now=new Date();
+            document.getElementById('filterMonth').value=now.getMonth()+1;
+            document.getElementById('filterYear').value=now.getFullYear();
 
-            let raw = localStorage.getItem('egyup_raw_data_v2');
-            if (raw) {
-                try { window.appData = JSON.parse(raw); } catch (e) {}
-            }
-            let meta = localStorage.getItem('egyup_workspace_meta');
-            if (meta) {
-                try { window.workspaceMeta = JSON.parse(meta); } catch (e) {}
-            }
-            let prices = localStorage.getItem('egyup_live_prices');
-            if (prices) {
-                try {
-                    const p = JSON.parse(prices);
-                    window.livePrices = p;
-                    document.getElementById('manual_usd_rate').value = p.usdToEGP || 48.00;
-                    document.getElementById('manual_gold_ounce').value = p.goldOunce || 1950.00;
-                    document.getElementById('manual_silver_ounce').value = p.silverOunce || 25.00;
-                    document.getElementById('display_gold_24').textContent = (p.goldPerGram24 || 0).toFixed(2);
-                    document.getElementById('display_gold_21').textContent = (p.goldPerGram21 || 0).toFixed(2);
-                    document.getElementById('display_gold_18').textContent = (p.goldPerGram18 || 0).toFixed(2);
-                    document.getElementById('display_silver').textContent = (p.silverPerGram || 0).toFixed(2);
-                    if (p.lastUpdate) {
-                        document.getElementById('lastPriceUpdateInfo').textContent =
-                            `آخر تحديث: ${new Date(p.lastUpdate).toLocaleString('ar-EG')}`;
-                    }
-                } catch (e) {}
-            }
+            let raw=localStorage.getItem('egyup_raw_data_v2'); if(raw){try{window.appData=JSON.parse(raw);}catch(e){}}
+            let meta=localStorage.getItem('egyup_workspace_meta'); if(meta){try{window.workspaceMeta=JSON.parse(meta);}catch(e){}}
+            let prices=localStorage.getItem('egyup_live_prices');
+            if(prices){try{const p=JSON.parse(prices); window.livePrices=p; document.getElementById('manual_usd_rate').value=p.usdToEGP||48.00; document.getElementById('manual_gold_ounce').value=p.goldOunce||1950.00; document.getElementById('manual_silver_ounce').value=p.silverOunce||25.00; document.getElementById('display_gold_24').textContent=(p.goldPerGram24||0).toFixed(2); document.getElementById('display_gold_21').textContent=(p.goldPerGram21||0).toFixed(2); document.getElementById('display_gold_18').textContent=(p.goldPerGram18||0).toFixed(2); document.getElementById('display_silver').textContent=(p.silverPerGram||0).toFixed(2); if(p.lastUpdate){document.getElementById('lastPriceUpdateInfo').textContent=`آخر تحديث: ${new Date(p.lastUpdate).toLocaleString('ar-EG')}`;}}catch(e){}}
 
-            document.getElementById('set_workspace_name').value = window.workspaceMeta.name;
-            document.getElementById('set_currency_symbol').value = window.workspaceMeta.currency;
-            document.getElementById('set_alert_days').value = window.workspaceMeta.alertDays;
-            document.getElementById('set_emergency_months').value = window.workspaceMeta.emergencyMonths;
-            document.getElementById('set_max_dti').value = window.workspaceMeta.maxDti;
-            document.getElementById('workspaceTitleDisplay').textContent = window.workspaceMeta.name;
+            document.getElementById('set_workspace_name').value=window.workspaceMeta.name;
+            document.getElementById('set_currency_symbol').value=window.workspaceMeta.currency;
+            document.getElementById('set_alert_days').value=window.workspaceMeta.alertDays;
+            document.getElementById('set_emergency_months').value=window.workspaceMeta.emergencyMonths;
+            document.getElementById('set_max_dti').value=window.workspaceMeta.maxDti;
+            document.getElementById('workspaceTitleDisplay').textContent=window.workspaceMeta.name;
 
-            renderAllModulesTables();
-            renderGoals();
-            calculateFinanceReport();
-            calculateGlobalOverview();
-            loadMemoData();
-            updateNetWorthHistory();
+            renderAllModulesTables(); renderGoals();
+            calculateFinanceReport(); calculateGlobalOverview();
+            loadMemoData(); updateNetWorthHistory();
+            renderSmartAlertsPanel();
             initNotifications();
 
-            const tips = [
-                "الادخار ليس ما يتبقى بعد الإنفاق، بل الإنفاق هو ما يتبقى بعد الادخار.",
-                "تجنب شراء الأشياء التي لا تحتاجها لتثير إعجاب أشخاص لا تحبهم.",
-                "ابدأ ببناء صندوق الطوارئ أولاً ليغطي مصروفاتك لـ 3 إلى 6 أشهر.",
-                "استثمر في الذهب أو الأصول المادية دائمًا لحفظ قيمة مدخراتك من التضخم.",
-                "حاول دائمًا خفض نسبة ديونك الشهرية لأقل من 40% من دخلك الإجمالي.",
-                "تتبع كل قرش تصرفه؛ فالتسريبات الصغيرة قادرة على إغراق أكبر السفن!"
-            ];
-            document.getElementById('financialTipText').textContent = tips[Math.floor(Math.random() * tips.length)];
+            const tips=["الادخار ليس ما يتبقى بعد الإنفاق، بل الإنفاق هو ما يتبقى بعد الادخار.","تجنب شراء الأشياء التي لا تحتاجها لتثير إعجاب أشخاص لا تحبهم.","ابدأ ببناء صندوق الطوارئ أولاً ليغطي مصروفاتك لـ 3 إلى 6 أشهر.","استثمر في الذهب أو الأصول المادية دائمًا لحفظ قيمة مدخراتك من التضخم.","حاول دائمًا خفض نسبة ديونك الشهرية لأقل من 40% من دخلك الإجمالي.","تتبع كل قرش تصرفه؛ فالتسريبات الصغيرة قادرة على إغراق أكبر السفن!"];
+            document.getElementById('financialTipText').textContent=tips[Math.floor(Math.random()*tips.length)];
 
-            setTimeout(() => {
-                try { new bootstrap.Modal(document.getElementById('prayerModal')).show(); } catch (e) {}
-            }, 600);
-
-            setTimeout(() => fetchLivePrices(), 1000);
+            setTimeout(()=>{try{new bootstrap.Modal(document.getElementById('prayerModal')).show();}catch(e){}},600);
+            setTimeout(()=>fetchLivePrices(),1000);
         }
 
         function initNotifications() {
-            if ('Notification' in window && Notification.permission === 'granted') {
-                notificationsEnabled = true;
-                updateNotificationBadge();
-                startNotificationChecker();
-            }
+            if('Notification' in window && Notification.permission==='granted'){window.notificationsEnabled=true; updateNotificationBadge(); startNotificationChecker();}
         }
 
-        document.addEventListener('DOMContentLoaded', () => {
-            startClock();
-            initializeApp();
-        });
+        document.addEventListener('DOMContentLoaded',()=>{startClock(); initializeApp();});
     </script>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js">
     </script>
-</body>
+    </body>
 </html>
