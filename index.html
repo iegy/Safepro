@@ -1573,13 +1573,23 @@
                             dateDisplay = `يوم ${item.day} (${convertToLocalDate(nd)})`;
                             statusDisplay = '<span class="badge bg-info">دوري نشط</span>';
                         }
+
+                        // ==== التعديل الجديد: إضافة حالة الدفع وزر التبديل ====
+                        const isPaid = item.isPaid || false;
+                        const statusBadge = isPaid
+                            ? '<span class="badge bg-success">🟢 مدفوع</span>'
+                            : '<span class="badge bg-danger">🔴 غير مدفوع</span>';
+
                         rb.innerHTML += `
                             <tr>
                                 <td>${item.category}</td>
                                 <td><span class="expense-type-badge ${expenseType==='one-time'?'bg-warning text-dark':'bg-primary'}">${expenseType==='one-time'?'مرة واحدة':'دوري شهري'}</span></td>
                                 <td class="fw-bold">${parseFloat(item.amount).toLocaleString()} ${getCurrency()}</td>
                                 <td>${dateDisplay}</td>
-                                <td>${statusDisplay}</td>
+                                <td>
+                                    ${statusBadge}
+                                    <button class="btn btn-sm btn-outline-secondary px-2 py-0 write-action" onclick="toggleRecurringPaid(${idx})" title="تبديل حالة الدفع">🔁</button>
+                                </td>
                                 <td>
                                     <button class="btn btn-sm btn-outline-warning write-action" onclick="editModuleItem('recurring',${idx})"><i class="bi bi-pencil"></i></button>
                                     <button class="btn btn-sm btn-outline-danger write-action" onclick="deleteModuleItem('recurring',${idx})"><i class="bi bi-trash"></i></button>
@@ -1718,6 +1728,11 @@
                         <input type="number" id="re_day" class="form-control" placeholder="يوم الاستحقاق الشهري (1-31)" min="1" max="31" value="${item.day||''}">
                         `}
                     </div>
+                    <!-- ===== التعديل الجديد: خانة تم الدفع ===== -->
+                    <div class="form-check mt-2">
+                        <input class="form-check-input" type="checkbox" id="re_isPaid" ${item.isPaid ? 'checked' : ''}>
+                        <label class="form-check-label fw-bold" for="re_isPaid">✅ تم الدفع</label>
+                    </div>
                 `;
             } else if (type === 'card') {
                 let item = isEdit ? window.appData.cards[editIndex] : {};
@@ -1840,15 +1855,16 @@
                     let category = document.getElementById('re_cat')?.value?.trim() || '';
                     let amount = parseFloat(document.getElementById('re_amt')?.value) || 0;
                     let expenseType = document.getElementById('re_expenseType')?.value || 'recurring';
+                    let isPaid = document.getElementById('re_isPaid')?.checked || false;
                     if (isEmptyOrZero(category) || amount <= 0) { showErr('المبلغ والفئة غير مكتملين بشكل صحيح!'); return; }
                     if (expenseType === 'one-time') {
                         let dueDate = document.getElementById('re_dueDate')?.value || '';
                         if (isEmptyOrZero(dueDate)) { showErr('تاريخ الاستحقاق ضروري للمصروف المفرد!'); return; }
-                        obj = { category, amount, expenseType, dueDate };
+                        obj = { category, amount, expenseType, dueDate, isPaid };
                     } else {
                         let day = parseInt(document.getElementById('re_day')?.value) || 0;
                         if (day <= 0 || day > 31) { showErr('يوم الدفع الشهري يجب أن يكون بين 1 و 31!'); return; }
-                        obj = { category, amount, expenseType, day };
+                        obj = { category, amount, expenseType, day, isPaid };
                     }
                 } else if (type === 'card') {
                     let bank = document.getElementById('ca_bnk')?.value?.trim() || '';
@@ -1958,6 +1974,20 @@
                 window.calculateGlobalOverview();
                 window.renderSmartAlertsPanel();
             });
+        }
+
+        // ===== الدالة الجديدة لتبديل حالة دفع المصروف =====
+        window.toggleRecurringPaid = function(idx) {
+            if (window.userRole === 'Viewer') {
+                showCustomAlert('صلاحية قراءة فقط.', 'خطأ');
+                return;
+            }
+            window.appData.recurring[idx].isPaid = !window.appData.recurring[idx].isPaid;
+            backupDataLocally();
+            window.renderAllModulesTables();
+            window.calculateFinanceReport();
+            window.calculateGlobalOverview();
+            window.renderSmartAlertsPanel();
         }
 
         // ======== إدارة ومتابعة الأهداف المكتوبة ========
@@ -2290,9 +2320,11 @@
                         due = new Date(selYear, selMonth - 1, dueDay);
                     }
                     if (due.getMonth() + 1 === selMonth && due.getFullYear() === selYear) {
-                        totalOutRecurring += amt;
+                        const isPaid = item.isPaid || false;
+                        if (!isPaid) totalOutRecurring += amt;
                         let status = getDueStatus(due);
-                        addGroupedDue(`expense_${item.category}`, `🧾 مصروفات: ${item.category}`, item.category, due, amt, status);
+                        let statusText = isPaid ? { text: 'مسدد ✅', class: 'success-soft text-success' } : status;
+                        addGroupedDue(`expense_${item.category}`, `🧾 مصروفات: ${item.category}`, item.category, due, amt, statusText, isPaid);
                     }
                     if (expenseType === 'recurring' && parseInt(item.day) === todayDay && alertBox) {
                         alertBox.innerHTML += `<div class="today-alert shadow-sm mb-3" style="border-right:4px solid var(--warning);background:var(--warning-soft);padding:14px 18px;border-radius:var(--radius-md);">💡 استحقاق اليوم في مساحتك: مصروف دوري <b>${item.category}</b> بقيمة <b>${amt.toLocaleString()} ${getCurrency()}</b></div>`;
